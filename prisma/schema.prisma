@@ -1,0 +1,260 @@
+// TDS Credit Recovery Agent — data model
+// Phase 0: schema foundation only. No business logic, no seed data.
+//
+// Conventions (locked by the implementation plan):
+//   * All monetary values are INTEGER PAISE stored as BigInt. Never Float, never Decimal.
+//   * SQLite has no native enum support, so closed sets are String columns whose
+//     allowed values will be declared in src/core/domain in Phase 1 (single source of truth in TS).
+//   * `gtDefect` on LedgerEntry is injected ground truth for the accuracy harness.
+//     It is written by the generator and read ONLY by the eval script — never by the
+//     reconciliation engine and never by an AI agent.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// A party that deducts TDS on payments made to us.
+model Deductor {
+  id                  String  @id
+  name                String
+  normalizedName      String
+  pan                 String?
+  tan                 String  @unique
+  contactName         String
+  contactEmail        String
+  segment             String // ENTERPRISE | MID | SMB
+  priorCorrectionRate Float   @default(0) // 0..1, feeds recovery probability
+  avgResponseDays     Int     @default(0)
+
+  ledger LedgerEntry[]
+  cases  MismatchCase[]
+
+  @@index([normalizedName])
+}
+
+/// A row of our internal TDS receivable book.
+model LedgerEntry {
+  id       String @id
+  txnRef   String @unique
+  invoiceNo String
+
+  deductorId      String
+  deductor        Deductor @relation(fields: [deductorId], references: [id])
+  deductorNameRaw String // as typed in the source ledger (intentionally dirty)
+  deductorTanRaw  String
+  deducteePan     String // our own PAN
+
+  invoiceDate DateTime
+  paymentDate DateTime
+
+  grossPaise       BigInt
+  tdsRateBps       Int // 200 = 2.00%
+  tdsExpectedPaise BigInt // computed deterministically, never supplied by AI
+
+  section    String // 194C | 194H | 194J | 194O | 194Q
+  fy         String // "2024-25"
+  quarter    Int // 1..4
+  bookStatus String @default("BOOKED") // BOOKED | REVERSED
+
+  gtDefect String? // ground truth — evaluation only
+
+  links MatchLink[]
+  cases MismatchCase[]
+
+  @@index([deductorId, fy, quarter])
+  @@index([deductorTanRaw])
+  @@index([tdsExpectedPaise])
+}
+
+/// A row of the Form 26AS / tax-credit statement.
+model TaxCreditEntry {
+  id          String @id
+  statementId String // 26AS statement / challan reference
+
+  deductorNameReported String
+  deductorTan          String
+  deducteePan          String // may be WRONG — that is the point of the product
+
+  creditDate DateTime
+
+  grossReportedPaise BigInt
+  tdsCreditedPaise   BigInt
+
+  section       String
+  ay            String // "2025-26"
+  quarter       Int
+  filingStatus  String // F final | U unmatched | O overbooked | P provisional
+  version       Int    @default(1) // 1 = original 26AS, 2 = revised (verification flow)
+
+  links MatchLink[]
+  cases MismatchCase[]
+
+  @@index([deductorTan, quarter])
+  @@index([deducteePan])
+  @@index([tdsCreditedPaise])
+  @@index([version])
+}
+
+/// A confirmed link between a ledger row and a tax-credit row.
+model MatchLink {
+  id String @id @default(cuid())
+
+  ledgerId String
+  ledger   LedgerEntry @relation(fields: [ledgerId], references: [id])
+  creditId String
+  credit   TaxCreditEntry @relation(fields: [creditId], references: [id])
+
+  level     String // L1_EXACT | L2_STRONG | L3_TOLERANT | L4_FUZZY | L4_AI_ADJUDICATED
+  score     Float // 0..1 match confidence
+  rationale String // human-readable: which fields agreed and which did not
+
+  runId String
+  run   ReconRun @relation(fields: [runId], references: [id])
+
+  @@unique([runId, ledgerId, creditId])
+  @@index([runId])
+}
+
+/// A detected discrepancy and the recovery case that tracks it.
+model MismatchCase {
+  id    String   @id
+  runId String
+  run   ReconRun @relation(fields: [runId], references: [id])
+
+  ledgerId String?
+  ledger   LedgerEntry? @relation(fields: [ledgerId], references: [id])
+  creditId String?
+  credit   TaxCreditEntry? @relation(fields: [creditId], references: [id])
+
+  deductorId String
+  deductor   Deductor @relation(fields: [deductorId], references: [id])
+
+  mismatchType String // MISSING_CREDIT | AMOUNT_MISMATCH | PARTIAL_CREDIT | PERIOD_MISMATCH
+  //                     | PAN_MISMATCH | TAN_MISMATCH | DUPLICATE_CREDIT | UNCLAIMED_CREDIT
+  //                     | CHALLAN_UNMATCHED | UNRESOLVED
+
+  expectedPaise   BigInt
+  creditedPaise   BigInt
+  gapPaise        BigInt // deterministic: expected - credited
+  ageDays         Int
+  matchConfidence Float
+
+  rootCause           String? // closed taxonomy, see src/core/domain
+  rootCauseSource     String? // RULE | AI
+  rootCauseConfidence Float?
+  evidenceJson        String? // verified evidence array (JSON)
+  deductorRemedy      String?
+
+  recoveryProbability   Float?
+  priorityScore         Int?
+  priorityBreakdownJson String?
+  recommendedAction     String?
+
+  status         String // case lifecycle, see src/core/state-machine
+  recoveredPaise BigInt @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  events   CaseEvent[]
+  comms    Communication[]
+  aiCalls  AiCall[]
+
+  @@index([status])
+  @@index([priorityScore])
+  @@index([runId])
+  @@index([deductorId])
+}
+
+/// An outbound communication to a deductor. AI drafts it; a human approves it.
+model Communication {
+  id     String       @id @default(cuid())
+  caseId String
+  case   MismatchCase @relation(fields: [caseId], references: [id])
+
+  kind       String // INITIAL_REQUEST | FOLLOWUP_1 | FOLLOWUP_2 | ESCALATION | CONFIRMATION
+  templateId String
+
+  subject      String
+  bodyMarkdown String
+
+  factFencePassed Boolean @default(false)
+  generatedBy     String // AI | TEMPLATE_FALLBACK
+
+  status     String // DRAFT | APPROVED | SENT | REJECTED
+  approvedBy String?
+  sentAt     DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([caseId])
+  @@index([status])
+}
+
+/// Append-only case timeline and audit trail.
+model CaseEvent {
+  id     String       @id @default(cuid())
+  caseId String
+  case   MismatchCase @relation(fields: [caseId], references: [id])
+
+  ts    DateTime @default(now())
+  actor String // SYSTEM | AI | HUMAN
+  type  String // DETECTED | INVESTIGATED | SCORED | DRAFTED | APPROVED | SENT
+  //               | REPLY_RECEIVED | TRIAGED | STATE_CHANGED | VERIFIED | RECOVERED
+
+  summary     String
+  payloadJson String?
+
+  @@index([caseId, ts])
+}
+
+/// One row per LLM call, written unconditionally — including cache hits and fallbacks.
+model AiCall {
+  id     String        @id @default(cuid())
+  caseId String?
+  case   MismatchCase? @relation(fields: [caseId], references: [id])
+
+  agent  String // INVESTIGATOR | COMMUNICATOR | TRIAGE
+  model  String
+  effort String
+
+  inputHash    String
+  inputSummary String
+  rawOutput    String
+
+  parsedOk        Boolean
+  validationNotes String? // dropped evidence, fact-fence failures
+  confidence      Float?
+
+  latencyMs Int
+  tokensIn  Int
+  tokensOut Int
+  source    String // LIVE | CACHE | FALLBACK
+
+  createdAt DateTime @default(now())
+
+  @@index([caseId])
+  @@index([agent])
+  @@index([inputHash])
+}
+
+/// One reconciliation execution.
+model ReconRun {
+  id        String   @id
+  startedAt DateTime @default(now())
+
+  ledgerCount   Int
+  creditCount   Int
+  matchedCount  Int
+  caseCount     Int
+  totalGapPaise BigInt
+  version       Int // 1 = original 26AS, 2 = post-correction re-run
+
+  links MatchLink[]
+  cases MismatchCase[]
+}

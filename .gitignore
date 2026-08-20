@@ -39,3 +39,22 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/src/generated/prisma
+
+# --- TDS Credit Recovery Agent ------------------------------------------------
+# Allow the committed template while keeping real env files out.
+!.env.example
+
+# SQLite runtime database + journals (regenerate with `npm run db:reset`)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+/prisma/*.db*
+
+# Prisma client is generated from the schema on install (postinstall)
+/src/generated/
+
+# Vitest
+/coverage/

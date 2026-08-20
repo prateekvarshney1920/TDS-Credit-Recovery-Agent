@@ -1,0 +1,9 @@
+# Normalise line endings so the repo behaves identically on Windows and Linux
+# (the deploy target). Without this, CRLF leaks into the tree from Windows clones.
+* text=auto eol=lf
+
+# Binary assets
+*.ico binary
+*.png binary
+*.jpg binary
+*.db binary
