@@ -53,8 +53,5 @@ next-env.d.ts
 *.db-shm
 /prisma/*.db*
 
-# Prisma client is generated from the schema on install (postinstall)
-/src/generated/
-
 # Vitest
 /coverage/

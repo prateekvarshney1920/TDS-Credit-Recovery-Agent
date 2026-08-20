@@ -18,8 +18,6 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
-      // Prisma client is generated from the schema; never hand-edited or linted.
-      "src/generated/**",
     ],
   },
 ];

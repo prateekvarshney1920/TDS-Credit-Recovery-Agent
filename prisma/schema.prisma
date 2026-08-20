@@ -10,12 +10,14 @@
 //     reconciliation engine and never by an AI agent.
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
+  // Prisma resolves a relative SQLite path against this schema file's directory,
+  // so "file:./dev.db" puts the database at prisma/dev.db.
   provider = "sqlite"
+  url      = env("DATABASE_URL")
 }
 
 /// A party that deducts TDS on payments made to us.

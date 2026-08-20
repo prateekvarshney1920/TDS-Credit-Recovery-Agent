@@ -82,7 +82,7 @@ Two invariants the whole codebase depends on:
 ## Stack
 
 Next.js 15 (App Router) · TypeScript strict · Tailwind CSS v4 · shadcn/ui ·
-lucide-react · Recharts · Prisma 7 + SQLite · Zod · Vitest
+lucide-react · Recharts · Prisma 6 + SQLite · Zod · Vitest
 
 ## Database
 
@@ -92,13 +92,13 @@ Nine models: `Deductor`, `LedgerEntry`, `TaxCreditEntry`, `MatchLink`,
 
 - The database file lives at `prisma/dev.db` and is **not** committed. Recreate it
   with `npm run db:push`.
-- `npx prisma db push` is used instead of migrations — the schema is still moving
-  and the dataset is regenerable.
-- Prisma 7 requires a driver adapter, so SQLite is reached through
-  `@prisma/adapter-better-sqlite3`. Because that is a native addon, the Prisma and
-  better-sqlite3 packages are listed in `serverExternalPackages` in
-  `next.config.ts`; without that, Next bundles them and the native binding fails
-  to resolve at runtime.
+- `prisma db push` is used instead of migrations — the schema is still moving and
+  the dataset is regenerable.
+- **Prisma is pinned to v6 deliberately.** Prisma 7 requires a driver adapter, and
+  the SQLite adapter depends on `better-sqlite3` — a native addon that npm builds
+  with `node-gyp`, so `npm ci` on a clean clone fails without a C++ toolchain
+  (Visual Studio on Windows). Prisma 6 reaches SQLite through its own precompiled
+  query engine: no adapter, no native addon, no toolchain, on any platform.
 
 ## Environment
 
