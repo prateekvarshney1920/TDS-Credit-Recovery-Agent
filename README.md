@@ -108,7 +108,7 @@ request time.
 
 | Variable | Required | Notes |
 |---|---|---|
-| `DATABASE_URL` | yes | SQLite path, relative to the project root |
+| `DATABASE_URL` | yes | SQLite path. Prisma resolves it against `prisma/`, so `file:./dev.db` is `prisma/dev.db` |
 | `ANTHROPIC_API_KEY` | from Phase 4 | Server-side only. Never committed, never sent to the browser |
 | `AI_MODE` | no | `live` \| `cached` \| `off`. Defaults to `cached` |
 
