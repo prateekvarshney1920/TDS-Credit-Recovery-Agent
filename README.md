@@ -87,7 +87,7 @@ src/
 └── types/               Cross-layer DTO and API shapes
 ```
 
-Two invariants the whole codebase depends on:
+Three invariants the whole codebase depends on:
 
 - **The deterministic core owns every number.** Matching, gap amounts, priority
   scores, state transitions and recovered totals are computed in `src/core`. No
