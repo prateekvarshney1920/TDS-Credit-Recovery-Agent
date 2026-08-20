@@ -29,7 +29,10 @@ model Deductor {
   tan                 String  @unique
   contactName         String
   contactEmail        String
+  /** A sibling group entity's TAN. Source of DEDUCTOR_WRONG_TAN mismatches. */
+  sisterTan           String
   segment             String // ENTERPRISE | MID | SMB
+  sector              String
   priorCorrectionRate Float   @default(0) // 0..1, feeds recovery probability
   avgResponseDays     Int     @default(0)
 
@@ -92,6 +95,13 @@ model TaxCreditEntry {
   quarter       Int
   filingStatus  String // F final | U unmatched | O overbooked | P provisional
   version       Int    @default(1) // 1 = original 26AS, 2 = revised (verification flow)
+
+  /// GROUND TRUTH — evaluation only. Never read by the engine, never sent to an AI.
+  gtDefect String?
+
+  /// GROUND TRUTH — the ledger row this credit really belongs to, if any.
+  /// Lets the eval harness score link precision, not just classification.
+  gtLedgerId String?
 
   links MatchLink[]
   cases MismatchCase[]

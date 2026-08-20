@@ -10,8 +10,9 @@ Implementation plan and scope freeze: [`PLAN.md`](./PLAN.md).
 > **Prototype on synthetic data.** Not connected to any Razorpay system, and not
 > tax advice. Every dataset in this repo is generated.
 
-**Current state: Phase 0 (Foundation) complete.** No reconciliation, no AI, no
-dataset yet — see [Build phases](#build-phases).
+**Current state: Phase 1 complete.** Domain model, case state machine and a
+deterministic 6,000-row synthetic dataset are in place. No reconciliation and no
+AI yet — see [Build phases](#build-phases).
 
 ---
 
@@ -21,6 +22,7 @@ dataset yet — see [Build phases](#build-phases).
 npm install
 cp .env.example .env
 npm run db:push
+npm run seed
 npm run dev
 ```
 
@@ -43,6 +45,11 @@ client is present on a fresh clone. No Anthropic API key is needed until Phase 4
 | `npm run db:push` | Apply `prisma/schema.prisma` to SQLite |
 | `npm run db:reset` | Drop and recreate the local database |
 | `npm run db:studio` | Prisma Studio |
+| `npm run generate` | Generate the dataset in memory, validate it, print the summary (no DB writes) |
+| `npm run seed` | Generate, validate and write to SQLite |
+| `npm run fixtures` | Regenerate the committed CSV fixtures |
+
+`generate`, `seed` and `fixtures` accept a seed: `npm run generate -- 999`.
 
 ## Architecture
 
@@ -65,6 +72,15 @@ src/
 │   ├── investigator/    Tool-using root-cause investigation           (Phase 4)
 │   ├── communicator/    Template-grounded drafting + fact fence       (Phase 5)
 │   └── triage/          Deductor reply classification                 (Phase 7)
+├── data/                Synthetic dataset. Deterministic, seeded, never Math.random().
+│   ├── generator/       Generator, validator, summary
+│   ├── golden/          26 hand-built edge cases with their expected verdicts
+│   ├── hero-cases.ts    5 pinned rows the demo walks through
+│   ├── defects.ts       Defect kinds and the approved mix
+│   ├── prng.ts          Seeded mulberry32 with named sub-streams
+│   ├── calendar.ts      Indian FY / quarter arithmetic
+│   ├── money.ts         Integer paise arithmetic
+│   └── csv.ts           Fixture serialisation (write only)
 ├── db/                  Prisma client and health check
 ├── lib/                 Formatting and shared utilities
 ├── config/              Validated environment and app constants
@@ -78,6 +94,11 @@ Two invariants the whole codebase depends on:
   LLM ever produces a monetary value.
 - **Money is integer paise.** Stored as `BigInt`, passed around as paise, divided
   by 100 only in `src/lib/format.ts` at the display boundary. No floats, ever.
+- **Ground truth is quarantined.** The generator labels every injected defect in
+  `gtDefect` / `gtLedgerId`. Only the evaluation harness may read those columns —
+  the reconciliation engine must not load them, they are absent from every CSV
+  fixture, and they must never reach an AI prompt. Without that rule the accuracy
+  number the project quotes would be meaningless.
 
 ## Stack
 
@@ -117,13 +138,27 @@ request time.
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Foundation: repo, app shell, Prisma + SQLite, health check | **done** |
-| 1 | Domain types, state machine, deterministic data generator | next |
-| 2 | Normalisation, L1–L4 reconciliation engine, accuracy harness | |
+| 1 | Domain types, state machine, deterministic data generator | **done** |
+| 2 | Normalisation, L1–L4 reconciliation engine, accuracy harness | next |
 | 3 | Recovery probability and five-factor priority score | |
 | 4 | AI gateway and tool-using Investigator | |
 | 5 | Communication templates, drafting, fact fence, approval gate | |
 | 6 | Operator UI: dashboard, workspace, queue, case detail | |
 | 7 | Reply triage, revised 26AS ingest, recovery verification | |
+
+## Dataset
+
+`npm run seed` builds a **synthetic demonstration dataset** — 180 deductors,
+6,000 ledger rows and ~5,700 Form 26AS rows for FY 2024-25, with defects injected
+according to the approved mix (68% clean, 9% never filed, 6% short-reported, 5%
+quarter shift, 4% wrong PAN, 3% wrong TAN, 2% duplicate, 2% unclaimed, 1%
+unmatched challan).
+
+It is not derived from any real company's books and contains no real taxpayer
+data. Generation is deterministic: the same seed produces identical IDs, amounts,
+dates, defect labels and row ordering, on any machine.
+
+Fixtures for the upload and verification flows live in [`fixtures/`](./fixtures).
 
 ## License
 
