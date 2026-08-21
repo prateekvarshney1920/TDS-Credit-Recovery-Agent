@@ -218,6 +218,8 @@ export const CASE_EVENT_TYPES = [
   "STATE_CHANGED",
   "VERIFIED",
   "RECOVERED",
+  /** A human declined a drafted communication. Added in Phase 5. */
+  "REJECTED",
 ] as const;
 export type CaseEventType = (typeof CASE_EVENT_TYPES)[number];
 
@@ -235,6 +237,8 @@ export const COMMUNICATION_STATUSES = [
   "APPROVED",
   "SENT",
   "REJECTED",
+  /** Guardrails refused the draft. It is never presented for approval. */
+  "REVIEW_REQUIRED",
 ] as const;
 export type CommunicationStatus = (typeof COMMUNICATION_STATUSES)[number];
 

@@ -10,10 +10,10 @@ Implementation plan and scope freeze: [`PLAN.md`](./PLAN.md).
 > **Prototype on synthetic data.** Not connected to any Razorpay system, and not
 > tax advice. Every dataset in this repo is generated.
 
-**Current state: Phase 4 complete.** The deterministic engine reconciles at
+**Current state: Phase 5 complete.** The deterministic engine reconciles at
 **99.88% macro-F1** and scores every case; the AI Investigator explains one case
-at a time behind deterministic guardrails. No UI yet — see
-[Build phases](#build-phases).
+at a time; the Communication Agent drafts the deductor request, and only a named
+human can send it. No UI yet — see [Build phases](#build-phases).
 
 ---
 
@@ -147,8 +147,8 @@ request time.
 | 2 | Normalisation, L1–L4 reconciliation engine, accuracy harness | **done** |
 | 3 | Recovery probability, five-factor priority score, case persistence | **done** |
 | 4 | AI gateway and Investigator agent | **done** |
-| 5 | Communication templates, drafting, fact fence, approval gate | next |
-| 6 | Operator UI: dashboard, workspace, queue, case detail | |
+| 5 | Communication drafting, guardrails, human approval gate | **done** |
+| 6 | Operator UI: dashboard, workspace, queue, case detail | next |
 | 7 | Reply triage, revised 26AS ingest, recovery verification | |
 
 ## Reconciliation engine
@@ -204,6 +204,46 @@ failure returns `REVIEW_REQUIRED` with a reason and parks the case in
 `fixtures/ai-cache.json` so the demo survives a dead network, `off` refuses so
 callers fall back deterministically. Tests use a `FakeGateway` and never touch a
 live API.
+
+## Recovery communication and approval
+
+A draft is a proposal, never an action. The agent may write; **only an explicit
+human approval moves a case to `CONTACTED`**, and only that approval marks
+anything as sent.
+
+```bash
+curl -X POST localhost:3000/api/cases/<caseId>/communications/draft
+curl localhost:3000/api/cases/<caseId>/communications
+curl -X POST localhost:3000/api/cases/<caseId>/communications/<id>/approve   -H 'content-type: application/json' -d '{"approvedBy":"controller@example.com"}'
+curl -X POST localhost:3000/api/cases/<caseId>/communications/<id>/reject   -H 'content-type: application/json' -d '{"rejectedBy":"controller@example.com","reason":"tone"}'
+```
+
+Drafting takes the case to `APPROVAL_PENDING`. Approval asserts
+`APPROVAL_PENDING -> CONTACTED -> AWAITING_RESPONSE` against the state machine
+with actor `HUMAN`; rejection returns the case to `ACTION_REQUIRED` and contacts
+nobody. There is no code path from a generated draft to a contacted deductor, and
+`RECOVERED` remains unreachable from anywhere in this workflow.
+
+**Delivery is simulated.** Every communication is stored with
+`deliveryMode = "SIMULATED"` and no email is sent anywhere. The approval endpoint
+says so in its response, so a demo cannot be misread.
+
+Twelve guardrails run before a reviewer ever sees a draft. Beyond the fact fence —
+the same allow-list the Investigator is held to, so a letter can only cite what
+the evidence contains — whole categories of sentence are refused: deadlines,
+penalties and prosecution, threats of escalation, statutory obligations,
+"permanently lost", and any payment or banking instruction. A draft that fails is
+persisted as `REVIEW_REQUIRED`, is never offered for approval, and the approval
+endpoint refuses it.
+
+Cases that are not on the deductor-recovery track short-circuit to
+`NO_EXTERNAL_COMMUNICATION` **before any model call** — an internal duplicate
+correction has nobody to write to, so the model is not asked and cannot be talked
+into it.
+
+Phase 5 runs with no API key. When the gateway cannot answer, a deterministic
+composition built from the case's own facts stands in, held to exactly the same
+guardrails — availability without a weaker gate.
 
 ## Recovery scoring
 

@@ -250,13 +250,37 @@ model Communication {
 
   subject      String
   bodyMarkdown String
+  /// A human's replacement body, submitted with the approval. Null when the
+  /// draft was approved as written.
+  editedBody   String?
+
+  /// The remedy being asked for, from the closed RECOVERY_ACTIONS set.
+  requestedAction String?
 
   factFencePassed Boolean @default(false)
   generatedBy     String // AI | TEMPLATE_FALLBACK
 
-  status     String // DRAFT | APPROVED | SENT | REJECTED
+  /// OK, or the guardrail code that refused the draft.
+  validationCode   String?
+  validationReason String?
+
+  /// Provenance, so an old row stays interpretable.
+  model         String?
+  promptVersion String?
+  schemaVersion String?
+  source        String? // LIVE | CACHE | FALLBACK
+
+  status     String // DRAFT | APPROVED | SENT | REJECTED | REVIEW_REQUIRED
   approvedBy String?
-  sentAt     DateTime?
+  approvedAt DateTime?
+  rejectedBy String?
+  rejectedAt DateTime?
+  rejectionReason String?
+
+  /// No real delivery exists yet. Recorded explicitly so nobody mistakes a
+  /// simulated send for a real one.
+  deliveryMode String  @default("SIMULATED")
+  sentAt       DateTime?
 
   createdAt DateTime @default(now())
 
