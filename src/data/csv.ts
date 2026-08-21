@@ -10,8 +10,8 @@
  */
 
 import type { LedgerEntry, TaxCreditEntry } from "@/core/domain";
-import { isoDate } from "@/data/calendar";
-import { bpsToRateString, paiseToRupeeString } from "@/data/money";
+import { isoDate } from "@/core/calendar";
+import { bpsToRateString, paiseToRupeeString } from "@/core/money";
 
 export const LEDGER_CSV_HEADERS = [
   "txn_ref",

@@ -7,7 +7,7 @@ import {
   quarterBounds,
   quarterOf,
   utcDate,
-} from "@/data/calendar";
+} from "@/core/calendar";
 import {
   bpsToRateString,
   paiseToRupeeString,
@@ -16,7 +16,7 @@ import {
   rupeesToPaise,
   sumPaise,
   tdsAtBps,
-} from "@/data/money";
+} from "@/core/money";
 import { Prng } from "@/data/prng";
 
 describe("integer money", () => {

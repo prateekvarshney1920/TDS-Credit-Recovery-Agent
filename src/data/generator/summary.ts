@@ -6,7 +6,7 @@
 import { GROUND_TRUTH_DEFECTS, type GroundTruthDefect, type Quarter } from "@/core/domain";
 import type { GeneratedDataset } from "@/data/generator/generate";
 import { formatInr, formatInrCompact } from "@/lib/format";
-import { sumPaise } from "@/data/money";
+import { sumPaise } from "@/core/money";
 
 export interface DatasetSummary {
   seed: number;

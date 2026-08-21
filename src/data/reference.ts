@@ -120,26 +120,12 @@ export function applyNameNoise(name: string, noise: NameNoise): string {
   }
 }
 
-/** Uppercase, punctuation-free, legal-suffix-free, token-sorted comparison key. */
-export function normalizeName(name: string): string {
-  const stripped = name
-    .toUpperCase()
-    .replace(/[^A-Z0-9\s]/g, " ")
-    .split(/\s+/)
-    .filter((token) => token.length > 0)
-    .filter(
-      (token) =>
-        ![
-          "PVT",
-          "PRIVATE",
-          "LTD",
-          "LIMITED",
-          "LLP",
-          "CO",
-          "COMPANY",
-          "AND",
-          "INDIA",
-        ].includes(token),
-    );
-  return stripped.sort().join(" ");
-}
+/**
+ * Re-export of the canonical comparison key from `@/core/normalize`.
+ *
+ * There must be exactly one name-normalisation implementation: the generator and
+ * the reconciliation engine have to agree on what "the same company" means, or
+ * the accuracy number measures the difference between two normalisers rather
+ * than the quality of the matcher.
+ */
+export { normalizeCompanyName as normalizeName } from "@/core/normalize";

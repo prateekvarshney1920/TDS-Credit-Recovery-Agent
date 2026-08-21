@@ -22,8 +22,8 @@ import type {
   TaxCreditEntry,
 } from "@/core/domain";
 import { SECTION_RATE_BPS } from "@/core/domain";
-import { assessmentYearFor, quarterBounds, addDays } from "@/data/calendar";
-import { rupeesToPaise, tdsAtBps } from "@/data/money";
+import { assessmentYearFor, quarterBounds, addDays } from "@/core/calendar";
+import { rupeesToPaise, tdsAtBps } from "@/core/money";
 
 const FY = "2024-25";
 const AY = assessmentYearFor(FY);
@@ -148,7 +148,9 @@ function creditRow(input: CreditInput): TaxCreditEntry {
     deductorNameReported: input.nameReported ?? d.name,
     deductorTan: input.tanOverride ?? d.tan,
     deducteePan: input.deducteePan ?? OUR_PAN,
-    creditDate: quarterDate(input.quarter, 24),
+    // Same day as the ledger payment date. A fixture claiming to be an exact
+    // match must actually agree on the transaction date too.
+    creditDate: quarterDate(input.quarter),
     grossReportedPaise: grossPaise,
     tdsCreditedPaise: base + (input.tdsPaiseDelta ?? 0n),
     section: input.section,

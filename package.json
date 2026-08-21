@@ -12,6 +12,7 @@
     "generate": "tsx scripts/generate.ts",
     "seed": "tsx scripts/seed.ts",
     "fixtures": "tsx scripts/fixtures.ts",
+    "eval": "tsx scripts/eval.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "db:push": "prisma db push",

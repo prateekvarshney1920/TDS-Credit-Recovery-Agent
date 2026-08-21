@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GROUND_TRUTH_DEFECTS, isValidPan, isValidTan } from "@/core/domain";
-import { quarterOf } from "@/data/calendar";
+import { quarterOf } from "@/core/calendar";
 import { LEDGER_DEFECT_MIX, UNCLAIMED_SHARE_PERCENT, allocateCounts } from "@/data/defects";
 import {
   DEFAULT_SEED,
@@ -11,7 +11,7 @@ import {
   validateDataset,
 } from "@/data/generator";
 import { HERO_CASES } from "@/data/hero-cases";
-import { tdsAtBps } from "@/data/money";
+import { tdsAtBps } from "@/core/money";
 
 /** Generated once and shared — building it is ~200ms and it is immutable. */
 const dataset = generateDataset(DEFAULT_SEED);

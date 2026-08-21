@@ -15,8 +15,8 @@ import {
   isValidTan,
   SECTION_RATE_BPS,
 } from "@/core/domain";
-import { fyEnd, fyStart, isValidDate, quarterBounds, quarterOf } from "@/data/calendar";
-import { tdsAtBps } from "@/data/money";
+import { fyEnd, fyStart, isValidDate, quarterBounds, quarterOf } from "@/core/calendar";
+import { tdsAtBps } from "@/core/money";
 import type { GeneratedDataset } from "@/data/generator/generate";
 
 export interface ValidationIssue {

@@ -30,7 +30,7 @@ import {
   quarterOf,
   assessmentYearFor,
   daysBetween,
-} from "@/data/calendar";
+} from "@/core/calendar";
 import {
   CLEAN_ROUNDING_SHARE,
   DEDUCTOR_CORRECTABLE,
@@ -48,7 +48,7 @@ import {
   rupeesToPaise,
   sumPaise,
   tdsAtBps,
-} from "@/data/money";
+} from "@/core/money";
 import { Prng } from "@/data/prng";
 import {
   BRAND_WORDS,
@@ -594,7 +594,11 @@ export function generateDataset(seed: number = DEFAULT_SEED): GeneratedDataset {
       invoiceDate: addDays(paymentDate, -claimPrng.int(7, 75)),
       grossPaise: rupeesToPaise(grossRupees),
       rateBps: SECTION_RATE_BPS[section],
-      defect: plan[i] ?? "CLEAN",
+      // A wrong-rate defect needs a lower section rate to actually apply. For
+      // the lowest-rated section there is none, so labelling the row
+      // RATE_APPLIED_INCORRECTLY would describe something the data does not
+      // show. It degrades to a plain shortfall, which is what gets injected.
+      defect: resolveDefect(plan[i] ?? "CLEAN", section),
     };
 
     const emitted = emitClaim(ctx, spec);
@@ -652,7 +656,13 @@ export function generateDataset(seed: number = DEFAULT_SEED): GeneratedDataset {
   const defectCounts = Object.fromEntries(
     Object.keys(GROUND_TRUTH_FOR_DEFECT).map((k) => [k, 0]),
   ) as Record<DefectKind, number>;
-  for (const kind of plan) defectCounts[kind] += 1;
+  for (const row of ledger) {
+    // Tally what was actually injected, after resolveDefect, rather than what
+    // the plan asked for.
+    const kind = defectKindOf(row);
+    if (kind) defectCounts[kind] += 1;
+  }
+  defectCounts.CLEAN_ROUNDING = plan.filter((k) => k === "CLEAN_ROUNDING").length;
   for (const hero of HERO_CASES) defectCounts[hero.defect] += 1;
   defectCounts.UNCLAIMED = unclaimedCount;
 
@@ -795,6 +805,16 @@ function buildRevisedQ3(
   }
 
   return out;
+}
+
+/**
+ * Keeps the injected defect and its ground-truth label honest: WRONG_RATE is
+ * only meaningful when a lower statutory rate exists to have been applied.
+ */
+function resolveDefect(kind: DefectKind, section: Section): DefectKind {
+  if (kind !== "WRONG_RATE") return kind;
+  const hasLowerRate = RATES_ASCENDING.some((r) => r < SECTION_RATE_BPS[section]);
+  return hasLowerRate ? "WRONG_RATE" : "SHORT_REPORTED";
 }
 
 /** Recover the injected defect kind from a ledger row's ground truth. */

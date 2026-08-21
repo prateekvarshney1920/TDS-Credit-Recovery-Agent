@@ -6,9 +6,9 @@ import {
   isValidPan,
   isValidTan,
 } from "@/core/domain";
-import { quarterBounds } from "@/data/calendar";
+import { quarterBounds } from "@/core/calendar";
 import { GOLDEN_CASES, GOLDEN_DEDUCTORS, goldenDataset } from "@/data/golden";
-import { tdsAtBps } from "@/data/money";
+import { tdsAtBps } from "@/core/money";
 
 const FY = "2024-25";
 

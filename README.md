@@ -10,9 +10,10 @@ Implementation plan and scope freeze: [`PLAN.md`](./PLAN.md).
 > **Prototype on synthetic data.** Not connected to any Razorpay system, and not
 > tax advice. Every dataset in this repo is generated.
 
-**Current state: Phase 1 complete.** Domain model, case state machine and a
-deterministic 6,000-row synthetic dataset are in place. No reconciliation and no
-AI yet — see [Build phases](#build-phases).
+**Current state: Phase 2 complete.** The deterministic reconciliation engine
+runs end to end and scores **99.88% macro-F1** against held-out ground truth,
+with one false link in 5,569 (0.02%). No AI and no UI yet — see
+[Build phases](#build-phases).
 
 ---
 
@@ -48,8 +49,10 @@ client is present on a fresh clone. No Anthropic API key is needed until Phase 4
 | `npm run generate` | Generate the dataset in memory, validate it, print the summary (no DB writes) |
 | `npm run seed` | Generate, validate and write to SQLite |
 | `npm run fixtures` | Regenerate the committed CSV fixtures |
+| `npm run eval` | Reconcile and score the engine against held-out ground truth |
 
-`generate`, `seed` and `fixtures` accept a seed: `npm run generate -- 999`.
+`generate`, `seed`, `fixtures` and `eval` accept a seed: `npm run eval -- 999`.
+`npm run eval -- --golden` scores the 26 hand-built edge cases instead.
 
 ## Architecture
 
@@ -61,12 +64,16 @@ src/
 │   └── api/health/      Liveness probe (DB round trip + config report)
 ├── components/          UI — app shell, navigation, shadcn/ui primitives
 ├── core/                Deterministic engine. Pure functions, no I/O, no AI.
-│   ├── domain/          Closed value sets and domain types          (Phase 1)
-│   ├── normalize/       PAN/TAN validation, FY/quarter, string→paise (Phase 2)
-│   ├── match/           L1–L4 matching cascade                       (Phase 2)
-│   ├── classify/        Mismatch types and rule-based root causes    (Phase 2)
+│   ├── domain/          Closed value sets and domain types
+│   ├── calendar.ts      Indian FY / quarter arithmetic
+│   ├── money.ts         Integer paise arithmetic
+│   ├── normalize/       Identifiers, names, dates, string→paise parsing
+│   ├── match/           Blocking, evidence scoring, 1:1 assignment
+│   ├── classify/        Outcome and root-cause rules, confidence
+│   ├── reconcile/       Orchestration and case creation
+│   ├── evaluate/        Metrics. The ONLY reader of ground truth.
 │   ├── score/           Recovery probability, priority score         (Phase 3)
-│   └── state-machine/   Case lifecycle and transition guard          (Phase 1)
+│   └── state-machine/   Case lifecycle and transition guard
 ├── agents/              The only place an LLM is ever called.
 │   ├── gateway/         Zod validation, retries, audit, fallback cache (Phase 4)
 │   ├── investigator/    Tool-using root-cause investigation           (Phase 4)
@@ -78,8 +85,6 @@ src/
 │   ├── hero-cases.ts    5 pinned rows the demo walks through
 │   ├── defects.ts       Defect kinds and the approved mix
 │   ├── prng.ts          Seeded mulberry32 with named sub-streams
-│   ├── calendar.ts      Indian FY / quarter arithmetic
-│   ├── money.ts         Integer paise arithmetic
 │   └── csv.ts           Fixture serialisation (write only)
 ├── db/                  Prisma client and health check
 ├── lib/                 Formatting and shared utilities
@@ -139,12 +144,34 @@ request time.
 |---|---|---|
 | 0 | Foundation: repo, app shell, Prisma + SQLite, health check | **done** |
 | 1 | Domain types, state machine, deterministic data generator | **done** |
-| 2 | Normalisation, L1–L4 reconciliation engine, accuracy harness | next |
-| 3 | Recovery probability and five-factor priority score | |
+| 2 | Normalisation, L1–L4 reconciliation engine, accuracy harness | **done** |
+| 3 | Recovery probability, five-factor priority score, case persistence | next |
 | 4 | AI gateway and tool-using Investigator | |
 | 5 | Communication templates, drafting, fact fence, approval gate | |
 | 6 | Operator UI: dashboard, workspace, queue, case detail | |
 | 7 | Reply triage, revised 26AS ingest, recovery verification | |
+
+## Reconciliation engine
+
+`npm run eval` reconciles the dataset and scores the result against the ground
+truth the engine never sees.
+
+| Metric | Value |
+|---|---|
+| Macro F1 | **99.88%** |
+| Macro precision / recall | 99.90% / 99.87% |
+| False links | 1 of 5,569 (0.02%), ₹5,093 |
+| Runtime, 6,000 x 5,691 rows | ~1.5 s |
+| Candidate pairs evaluated | 325,671 of a possible 34.1 M (105x reduction) |
+
+Matching is one evidence score banded into levels (L1 exact → L4 fuzzy), with
+seven hard vetoes that reject a link no arithmetic score should be allowed to
+justify — a PAN belonging to another taxpayer, an unrelated deductor, a period
+more than one quarter away, a malformed statement row, an inexact amount on a
+different date, an incoherent excess, and identity with no transaction evidence.
+Where the best two candidates fall inside a 0.10 margin the engine returns
+`UNRESOLVED` rather than guess. Thresholds and their reasoning live in
+[`src/core/match/config.ts`](./src/core/match/config.ts).
 
 ## Dataset
 
