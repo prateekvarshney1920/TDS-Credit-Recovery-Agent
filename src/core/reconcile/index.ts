@@ -258,9 +258,13 @@ export function reconcile(
   // ── Cases ────────────────────────────────────────────────────────────────
   const cases: ReconciledCase[] = [];
   let sequence = 0;
+  // Case ids are scoped to their run. Without the run prefix, two runs in the
+  // same database both produce case_000001 and the second write collides on the
+  // primary key — MismatchCase.id is globally unique, not unique per run.
+  const runScope = runId.replace(/^run_/, "") || "local";
   const nextCaseId = () => {
     sequence += 1;
-    return `case_${String(sequence).padStart(6, "0")}`;
+    return `case_${runScope}_${String(sequence).padStart(6, "0")}`;
   };
 
   for (const outcome of ledgerOutcomes) {

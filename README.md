@@ -10,9 +10,9 @@ Implementation plan and scope freeze: [`PLAN.md`](./PLAN.md).
 > **Prototype on synthetic data.** Not connected to any Razorpay system, and not
 > tax advice. Every dataset in this repo is generated.
 
-**Current state: Phase 2 complete.** The deterministic reconciliation engine
-runs end to end and scores **99.88% macro-F1** against held-out ground truth,
-with one false link in 5,569 (0.02%). No AI and no UI yet — see
+**Current state: Phase 3 complete.** The deterministic engine reconciles at
+**99.88% macro-F1**, scores every case for recovery eligibility and priority, and
+persists runs through `POST /api/reconcile`. No AI and no UI yet — see
 [Build phases](#build-phases).
 
 ---
@@ -72,7 +72,7 @@ src/
 │   ├── classify/        Outcome and root-cause rules, confidence
 │   ├── reconcile/       Orchestration and case creation
 │   ├── evaluate/        Metrics. The ONLY reader of ground truth.
-│   ├── score/           Recovery probability, priority score         (Phase 3)
+│   ├── score/           Eligibility, estimated recovery probability, priority
 │   └── state-machine/   Case lifecycle and transition guard
 ├── agents/              The only place an LLM is ever called.
 │   ├── gateway/         Zod validation, retries, audit, fallback cache (Phase 4)
@@ -145,8 +145,8 @@ request time.
 | 0 | Foundation: repo, app shell, Prisma + SQLite, health check | **done** |
 | 1 | Domain types, state machine, deterministic data generator | **done** |
 | 2 | Normalisation, L1–L4 reconciliation engine, accuracy harness | **done** |
-| 3 | Recovery probability, five-factor priority score, case persistence | next |
-| 4 | AI gateway and tool-using Investigator | |
+| 3 | Recovery probability, five-factor priority score, case persistence | **done** |
+| 4 | AI gateway and tool-using Investigator | next |
 | 5 | Communication templates, drafting, fact fence, approval gate | |
 | 6 | Operator UI: dashboard, workspace, queue, case detail | |
 | 7 | Reply triage, revised 26AS ingest, recovery verification | |
@@ -172,6 +172,29 @@ different date, an incoherent excess, and identity with no transaction evidence.
 Where the best two candidates fall inside a 0.10 margin the engine returns
 `UNRESOLVED` rather than guess. Thresholds and their reasoning live in
 [`src/core/match/config.ts`](./src/core/match/config.ts).
+
+## Recovery scoring
+
+Every case is classified onto one of four tracks before any priority is computed,
+so a mismatch never enters the deductor-chasing queue just for being a mismatch:
+`DEDUCTOR_RECOVERY` · `INTERNAL_CORRECTION` · `CLAIM_OPPORTUNITY` · `REVIEW_ONLY`.
+
+The amount at stake is not the arithmetic gap. For an identity mismatch the
+credited amount equals the expected amount — the gap is nil — yet the whole
+credit is unusable until corrected, so that is what gets scored.
+
+Priority is 0–100 from five integer factors that sum exactly to the total:
+financial impact 35 · estimated recovery probability 25 · evidence confidence 15
+· urgency 15 · effort 10. Constants and their rationale are in
+[`src/core/score/config.ts`](./src/core/score/config.ts).
+
+> The recovery probability is an **estimate** built from informed priors for a
+> prototype. It is not a measured statistic and not derived from any real
+> company's recovery history.
+
+```bash
+curl -X POST localhost:3000/api/reconcile -H 'content-type: application/json' -d '{"dryRun":true}'
+```
 
 ## Dataset
 

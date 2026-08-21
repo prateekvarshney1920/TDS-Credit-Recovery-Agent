@@ -162,7 +162,19 @@ model MismatchCase {
   evidenceJson        String? // verified evidence array (JSON)
   deductorRemedy      String?
 
+  /// DEDUCTOR_RECOVERY | INTERNAL_CORRECTION | CLAIM_OPPORTUNITY | REVIEW_ONLY
+  recoveryTrack     String?
+  /// TDS we currently cannot claim because of this case. Not the arithmetic gap:
+  /// for an identity mismatch the gap is nil but the whole credit is unusable.
+  recoverablePaise  BigInt  @default(0)
+  eligibilityReason String?
+
+  /// ESTIMATED, not measured. See src/core/score/config.ts.
   recoveryProbability   Float?
+  recoveryConfidence    Float?
+  recoveryFactorsJson   String?
+  recoveryExplanation   String?
+
   priorityScore         Int?
   priorityBreakdownJson String?
   recommendedAction     String?
@@ -181,6 +193,7 @@ model MismatchCase {
   @@index([priorityScore])
   @@index([runId])
   @@index([deductorId])
+  @@index([recoveryTrack, priorityScore])
 }
 
 /// An outbound communication to a deductor. AI drafts it; a human approves it.
@@ -260,12 +273,28 @@ model ReconRun {
   id        String   @id
   startedAt DateTime @default(now())
 
+  /// Where the rows came from: SYNTHETIC_SEED | UPLOAD.
+  source String @default("SYNTHETIC_SEED")
+  /// Generator seed, when the run came from synthetic data.
+  seed   Int?
+  /// The date the run was evaluated as of. Drives ageing and urgency, and is
+  /// supplied by the caller so scoring never reads the clock.
+  asOf   DateTime
+
   ledgerCount   Int
   creditCount   Int
   matchedCount  Int
+  mismatchedCount Int @default(0)
+  unresolvedCount Int @default(0)
+  unclaimedCount  Int @default(0)
   caseCount     Int
   totalGapPaise BigInt
+  /// Sum of recoverablePaise across cases on the deductor-recovery track.
+  potentialRecoveryPaise BigInt @default(0)
+  reconciledPaise        BigInt @default(0)
   version       Int // 1 = original 26AS, 2 = post-correction re-run
+
+  durationMs Int?
 
   links MatchLink[]
   cases MismatchCase[]
