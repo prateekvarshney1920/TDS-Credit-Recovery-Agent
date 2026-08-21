@@ -1,0 +1,1461 @@
+{
+  "_readme": "Deterministic fixtures for AI_MODE=cached. NOT recorded model output. Written by `npm run ai:cache` from each case's own persisted evidence. Keys are sha256(schemaName, system, user).slice(0,32) — see src/agents/gateway.",
+  "6b551f5982c6167a31f338df2547c168": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except deductee pan, where deductee PAN differs in 1 character. That is what a pan mismatch looks like in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "pan",
+        "observation": "Supporting the same explanation: deductee PAN differs in 1 character.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "4c83679bcca8892a8acecfb2fc3cb85d": {
+    "subject": "TDS credit reported against an incorrect PAN — Q3 of FY 2024-25, 194H",
+    "greeting": "Dear Aarti Iyer,",
+    "body": "We are reconciling our TDS receivable for Q3 of FY 2024-25 against our Form 26AS and have found an entry that we believe relates to us but is reported against a different PAN.\n\nAgainst our invoice NEX/2024-25/90001, we recorded TDS of Rs 4,26,000 deducted under section 194H on 2024-11-13. Your statement shows tax of Rs 4,26,000 deposited under TAN MUMM70063Q for the same payment, reported against PAN AABCN1234R. Our PAN is AABCN1234K.\n\nBecause the deductee PAN differs, Rs 4,26,000 of credit does not appear against our account and we are unable to claim it. Could you please file a correction statement for this entry so the credit is reported against AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_PAN",
+    "requestedCorrection": "File a correction statement changing the deductee PAN on this entry to AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/90001, payment dated 2024-11-13, section 194H.",
+      "TDS we recorded: Rs 4,26,000. Tax deposited per your statement: Rs 4,26,000.",
+      "PAN reported: AABCN1234R. Our PAN: AABCN1234K.",
+      "Amount not currently claimable by us: Rs 4,26,000."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "3e0e13c663bc53b6148427f175ee4f66": {
+    "finding": {
+      "rootCause": "DEDUCTOR_NOT_FILED",
+      "confidence": 0.95,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductor TAN, where 54 statement row(s) were considered and none qualified. That is the signature of a Never filed in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "tan",
+        "observation": "The field comparison records that 54 statement row(s) were considered and none qualified.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "candidateCount",
+        "observation": "The blocking indexes surfaced no counterpart worth scoring.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_MISSING_TDS_RETURN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "9cc4be27b1017ec911cbfc3bf8026492": {
+    "subject": "TDS deducted but not yet reflected in Form 26AS — Q3 of FY 2024-25, 194C",
+    "greeting": "Dear Vikram Desai,",
+    "body": "We are reconciling our TDS receivable for Q3 of FY 2024-25 and cannot locate a corresponding entry in our Form 26AS for one of your payments.\n\nAgainst our invoice NEX/2024-25/90002, tax of Rs 2,90,000 was deducted under section 194C on 2024-10-23, on a gross amount of Rs 1,45,00,000. We have checked the statement for this period and the adjacent one and find no entry under TAN DELA51815O for this payment.\n\nAs a result Rs 2,90,000 of credit is not available to us. Could you confirm whether the quarterly statement covering this payment has been filed, and arrange for it to be reported against PAN AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_MISSING_TDS_RETURN",
+    "requestedCorrection": "Confirm the filing status for Q3 of FY 2024-25 and report this deduction against PAN AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/90002, payment dated 2024-10-23.",
+      "TDS deducted per our records: Rs 2,90,000 under section 194C.",
+      "No entry found under TAN DELA51815O for this payment.",
+      "Amount not currently claimable by us: Rs 2,90,000."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "d24eff3265f253fa192ff142d9fd274f": {
+    "finding": {
+      "rootCause": "RATE_APPLIED_INCORRECTLY",
+      "confidence": 0.78,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except TDS amount, where credited TDS is short by Rs 304000.00. That is the signature of a Wrong rate applied in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "tds",
+        "observation": "The field comparison records that credited TDS is short by Rs 304000.00.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "pan",
+        "observation": "Supporting the same explanation: deductee PAN matches exactly.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "REQUEST_SHORT_AMOUNT_CORRECTION",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "be02b0d62fad4d496bb80a6a2d023907": {
+    "subject": "TDS reported lower than deducted — Q3 of FY 2024-25, 194J",
+    "greeting": "Dear Sneha Menon,",
+    "body": "We are reconciling our TDS receivable for Q3 of FY 2024-25 and have found a difference between the tax we recorded and the amount reflected in our Form 26AS.\n\nAgainst our invoice NEX/2024-25/90003, we recorded TDS of Rs 3,80,000 on a gross amount of Rs 38,00,000 under section 194J, dated 2024-12-06. Your statement shows Rs 76,000 deposited under TAN BLRC91914D for the same payment, on the same gross amount.\n\nThat leaves Rs 3,04,000 that we are unable to claim. Could you review the amount reported for this entry and file a correction statement if it needs revising?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "REQUEST_SHORT_AMOUNT_CORRECTION",
+    "requestedCorrection": "Review the tax amount reported for this entry and file a correction statement if it requires revision.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/90003, gross Rs 38,00,000, section 194J.",
+      "TDS we recorded: Rs 3,80,000. Reported in the statement: Rs 76,000.",
+      "Difference not currently claimable by us: Rs 3,04,000."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "b79e75208067e3b532d655090680947f": {
+    "finding": {
+      "rootCause": "QUARTER_SHIFT_TIMING",
+      "confidence": 0.8,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Transaction date, where transaction date is 36 days from the payment date. That is the signature of a Period mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "date",
+        "observation": "The field comparison records that transaction date is 36 days from the payment date.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "period",
+        "observation": "Supporting the same explanation: filed one quarter away in the same year.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "VERIFY_NEXT_TAX_STATEMENT",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "2833a46145bca1137573ddbf2ea6a2c6": {
+    "finding": {
+      "rootCause": "DEDUCTOR_DOUBLE_REPORTED",
+      "confidence": 0.95,
+      "whatHappened": "The deterministic comparison could not reconcile this claim to any reported entry, which is the signature of a Reported twice in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "No reported entry qualified as a candidate for this claim.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "pan",
+        "observation": "Supporting the same explanation: deductee PAN matches exactly.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "INTERNAL_LEDGER_CORRECTION",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": false,
+      "reason": "The correction belongs in our own books, so no external contact is needed."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "f624899e8c18c35addeac1991c3935b7": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "8d5217e87146642b5341525c5824c2ba": {
+    "subject": "TDS credit reported against an incorrect PAN — Q1 of FY 2024-25, 194J",
+    "greeting": "Dear Meera Sharma,",
+    "body": "We are reconciling our TDS receivable for Q1 of FY 2024-25 against our Form 26AS and have found an entry that we believe relates to us but is reported against a different PAN.\n\nAgainst our invoice NEX/2024-25/04795, we recorded TDS of Rs 9,800 deducted under section 194J on 2024-04-02. Your statement shows tax of Rs 9,800 deposited under TAN MUMF73891I for the same payment, reported against PAN AABCN1234G. Our PAN is AABCN1234K.\n\nBecause the deductee PAN differs, Rs 9,800 of credit does not appear against our account and we are unable to claim it. Could you please file a correction statement for this entry so the credit is reported against AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_PAN",
+    "requestedCorrection": "File a correction statement changing the deductee PAN on this entry to AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/04795, payment dated 2024-04-02, section 194J.",
+      "TDS we recorded: Rs 9,800. Tax deposited per your statement: Rs 9,800.",
+      "PAN reported: AABCN1234G. Our PAN: AABCN1234K.",
+      "Amount not currently claimable by us: Rs 9,800."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "d3a5973dd52e662f22ea5563aa89d4ad": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "0ccf1cc0b8e491a3c774a4c852059338": {
+    "subject": "TDS credit reported against an incorrect PAN — Q1 of FY 2024-25, 194J",
+    "greeting": "Dear Pooja Desai,",
+    "body": "We are reconciling our TDS receivable for Q1 of FY 2024-25 against our Form 26AS and have found an entry that we believe relates to us but is reported against a different PAN.\n\nAgainst our invoice NEX/2024-25/01694, we recorded TDS of Rs 8,395 deducted under section 194J on 2024-06-23. Your statement shows tax of Rs 8,395 deposited under TAN MUMB89328N for the same payment, reported against PAN AABCN1233K. Our PAN is AABCN1234K.\n\nBecause the deductee PAN differs, Rs 8,395 of credit does not appear against our account and we are unable to claim it. Could you please file a correction statement for this entry so the credit is reported against AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_PAN",
+    "requestedCorrection": "File a correction statement changing the deductee PAN on this entry to AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/01694, payment dated 2024-06-23, section 194J.",
+      "TDS we recorded: Rs 8,395. Tax deposited per your statement: Rs 8,395.",
+      "PAN reported: AABCN1233K. Our PAN: AABCN1234K.",
+      "Amount not currently claimable by us: Rs 8,395."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "170e006849ff31783cd4405a3df887af": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "e9c360089e8fa2445fcc0b0e6be35657": {
+    "subject": "TDS credit reported against an incorrect PAN — Q1 of FY 2024-25, 194J",
+    "greeting": "Dear Deepak Verma,",
+    "body": "We are reconciling our TDS receivable for Q1 of FY 2024-25 against our Form 26AS and have found an entry that we believe relates to us but is reported against a different PAN.\n\nAgainst our invoice NEX/2024-25/00654, we recorded TDS of Rs 11,815 deducted under section 194J on 2024-05-19. Your statement shows tax of Rs 11,815 deposited under TAN DELT83676O for the same payment, reported against PAN AABCN1235K. Our PAN is AABCN1234K.\n\nBecause the deductee PAN differs, Rs 11,815 of credit does not appear against our account and we are unable to claim it. Could you please file a correction statement for this entry so the credit is reported against AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_PAN",
+    "requestedCorrection": "File a correction statement changing the deductee PAN on this entry to AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/00654, payment dated 2024-05-19, section 194J.",
+      "TDS we recorded: Rs 11,815. Tax deposited per your statement: Rs 11,815.",
+      "PAN reported: AABCN1235K. Our PAN: AABCN1234K.",
+      "Amount not currently claimable by us: Rs 11,815."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "04a8884cfb7b269e1d27f509af04c65c": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "a9f53a2b8b042ef0c5f4ed44c3b4c22d": {
+    "subject": "TDS credit reported against an incorrect PAN — Q1 of FY 2024-25, 194J",
+    "greeting": "Dear Manish Verma,",
+    "body": "We are reconciling our TDS receivable for Q1 of FY 2024-25 against our Form 26AS and have found an entry that we believe relates to us but is reported against a different PAN.\n\nAgainst our invoice NEX/2024-25/05082, we recorded TDS of Rs 11,175 deducted under section 194J on 2024-05-13. Your statement shows tax of Rs 11,175 deposited under TAN CHGT70777E for the same payment, reported against PAN AABCI1234K. Our PAN is AABCN1234K.\n\nBecause the deductee PAN differs, Rs 11,175 of credit does not appear against our account and we are unable to claim it. Could you please file a correction statement for this entry so the credit is reported against AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_PAN",
+    "requestedCorrection": "File a correction statement changing the deductee PAN on this entry to AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/05082, payment dated 2024-05-13, section 194J.",
+      "TDS we recorded: Rs 11,175. Tax deposited per your statement: Rs 11,175.",
+      "PAN reported: AABCI1234K. Our PAN: AABCN1234K.",
+      "Amount not currently claimable by us: Rs 11,175."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "ffb983cf95d21f738cfa7ac46d226ad5": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "2299624e1e432e217c3960dd2915e9bc": {
+    "subject": "TDS credit reported against an incorrect PAN — Q1 of FY 2024-25, 194J",
+    "greeting": "Dear Deepak Pillai,",
+    "body": "We are reconciling our TDS receivable for Q1 of FY 2024-25 against our Form 26AS and have found an entry that we believe relates to us but is reported against a different PAN.\n\nAgainst our invoice NEX/2024-25/05386, we recorded TDS of Rs 8,090 deducted under section 194J on 2024-06-13. Your statement shows tax of Rs 8,090 deposited under TAN AHMA89381Q for the same payment, reported against PAN AABCN1234M. Our PAN is AABCN1234K.\n\nBecause the deductee PAN differs, Rs 8,090 of credit does not appear against our account and we are unable to claim it. Could you please file a correction statement for this entry so the credit is reported against AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_PAN",
+    "requestedCorrection": "File a correction statement changing the deductee PAN on this entry to AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/05386, payment dated 2024-06-13, section 194J.",
+      "TDS we recorded: Rs 8,090. Tax deposited per your statement: Rs 8,090.",
+      "PAN reported: AABCN1234M. Our PAN: AABCN1234K.",
+      "Amount not currently claimable by us: Rs 8,090."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "da57aaa16563b23fcd4aa99851fae648": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "3a443646abeaf5832b1de85e3b96e661": {
+    "subject": "TDS credit reported against an incorrect PAN — Q1 of FY 2024-25, 194J",
+    "greeting": "Dear Aarti Iyer,",
+    "body": "We are reconciling our TDS receivable for Q1 of FY 2024-25 against our Form 26AS and have found an entry that we believe relates to us but is reported against a different PAN.\n\nAgainst our invoice NEX/2024-25/04498, we recorded TDS of Rs 9,985 deducted under section 194J on 2024-05-12. Your statement shows tax of Rs 9,985 deposited under TAN MUMM70063Q for the same payment, reported against PAN AABCN1134K. Our PAN is AABCN1234K.\n\nBecause the deductee PAN differs, Rs 9,985 of credit does not appear against our account and we are unable to claim it. Could you please file a correction statement for this entry so the credit is reported against AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_PAN",
+    "requestedCorrection": "File a correction statement changing the deductee PAN on this entry to AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/04498, payment dated 2024-05-12, section 194J.",
+      "TDS we recorded: Rs 9,985. Tax deposited per your statement: Rs 9,985.",
+      "PAN reported: AABCN1134K. Our PAN: AABCN1234K.",
+      "Amount not currently claimable by us: Rs 9,985."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "4f72b95b1b263067fe32a14520455b12": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "6f7c4a2783e90093a0dced315d91da5a": {
+    "subject": "TDS credit reported against an incorrect PAN — Q2 of FY 2024-25, 194C",
+    "greeting": "Dear Meera Shetty,",
+    "body": "We are reconciling our TDS receivable for Q2 of FY 2024-25 against our Form 26AS and have found an entry that we believe relates to us but is reported against a different PAN.\n\nAgainst our invoice NEX/2024-25/00507, we recorded TDS of Rs 5,616 deducted under section 194C on 2024-07-27. Your statement shows tax of Rs 5,616 deposited under TAN LKNM80215S for the same payment, reported against PAN AABCN1254K. Our PAN is AABCN1234K.\n\nBecause the deductee PAN differs, Rs 5,616 of credit does not appear against our account and we are unable to claim it. Could you please file a correction statement for this entry so the credit is reported against AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_PAN",
+    "requestedCorrection": "File a correction statement changing the deductee PAN on this entry to AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/00507, payment dated 2024-07-27, section 194C.",
+      "TDS we recorded: Rs 5,616. Tax deposited per your statement: Rs 5,616.",
+      "PAN reported: AABCN1254K. Our PAN: AABCN1234K.",
+      "Amount not currently claimable by us: Rs 5,616."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "d05eae452c856f8b28e80c7d3662d288": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "8bc9665fce2538b3b86312edf290bfb1": {
+    "subject": "TDS credit reported against an incorrect PAN — Q1 of FY 2024-25, 194J",
+    "greeting": "Dear Vikram Iyer,",
+    "body": "We are reconciling our TDS receivable for Q1 of FY 2024-25 against our Form 26AS and have found an entry that we believe relates to us but is reported against a different PAN.\n\nAgainst our invoice NEX/2024-25/05322, we recorded TDS of Rs 4,605 deducted under section 194J on 2024-06-04. Your statement shows tax of Rs 4,605 deposited under TAN INDU33373B for the same payment, reported against PAN AABCE1234K. Our PAN is AABCN1234K.\n\nBecause the deductee PAN differs, Rs 4,605 of credit does not appear against our account and we are unable to claim it. Could you please file a correction statement for this entry so the credit is reported against AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_PAN",
+    "requestedCorrection": "File a correction statement changing the deductee PAN on this entry to AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/05322, payment dated 2024-06-04, section 194J.",
+      "TDS we recorded: Rs 4,605. Tax deposited per your statement: Rs 4,605.",
+      "PAN reported: AABCE1234K. Our PAN: AABCN1234K.",
+      "Amount not currently claimable by us: Rs 4,605."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "dd98c1bd5d9bc6c2accca366565bfc12": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "2c8fa18b20022a08ad8bd7397cbcb5bc": {
+    "subject": "TDS credit reported against an incorrect PAN — Q2 of FY 2024-25, 194J",
+    "greeting": "Dear Sneha Bose,",
+    "body": "We are reconciling our TDS receivable for Q2 of FY 2024-25 against our Form 26AS and have found an entry that we believe relates to us but is reported against a different PAN.\n\nAgainst our invoice NEX/2024-25/05281, we recorded TDS of Rs 7,340 deducted under section 194J on 2024-08-03. Your statement shows tax of Rs 7,340 deposited under TAN KOLC59569W for the same payment, reported against PAN RABCN1234K. Our PAN is AABCN1234K.\n\nBecause the deductee PAN differs, Rs 7,340 of credit does not appear against our account and we are unable to claim it. Could you please file a correction statement for this entry so the credit is reported against AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_PAN",
+    "requestedCorrection": "File a correction statement changing the deductee PAN on this entry to AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/05281, payment dated 2024-08-03, section 194J.",
+      "TDS we recorded: Rs 7,340. Tax deposited per your statement: Rs 7,340.",
+      "PAN reported: RABCN1234K. Our PAN: AABCN1234K.",
+      "Amount not currently claimable by us: Rs 7,340."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "fff9371fb6291e38736c4bd856344ac0": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "6df803dd61bd47cbcefb82d9ca813fc7": {
+    "subject": "TDS credit reported against an incorrect PAN — Q1 of FY 2024-25, 194C",
+    "greeting": "Dear Karthik Reddy,",
+    "body": "We are reconciling our TDS receivable for Q1 of FY 2024-25 against our Form 26AS and have found an entry that we believe relates to us but is reported against a different PAN.\n\nAgainst our invoice NEX/2024-25/04043, we recorded TDS of Rs 5,285 deducted under section 194C on 2024-06-27. Your statement shows tax of Rs 5,285 deposited under TAN CALL76275B for the same payment, reported against PAN AABCN1254K. Our PAN is AABCN1234K.\n\nBecause the deductee PAN differs, Rs 5,285 of credit does not appear against our account and we are unable to claim it. Could you please file a correction statement for this entry so the credit is reported against AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_PAN",
+    "requestedCorrection": "File a correction statement changing the deductee PAN on this entry to AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/04043, payment dated 2024-06-27, section 194C.",
+      "TDS we recorded: Rs 5,285. Tax deposited per your statement: Rs 5,285.",
+      "PAN reported: AABCN1254K. Our PAN: AABCN1234K.",
+      "Amount not currently claimable by us: Rs 5,285."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "02c1346b60d3c2dd5e5ad76bc4e270e2": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "b0f7f7819dc8f2418d67b53b5d49c034": {
+    "subject": "TDS credit reported against an incorrect PAN — Q1 of FY 2024-25, 194J",
+    "greeting": "Dear Manish Menon,",
+    "body": "We are reconciling our TDS receivable for Q1 of FY 2024-25 against our Form 26AS and have found an entry that we believe relates to us but is reported against a different PAN.\n\nAgainst our invoice NEX/2024-25/03292, we recorded TDS of Rs 10,110 deducted under section 194J on 2024-06-03. Your statement shows tax of Rs 10,110 deposited under TAN BLRC50754D for the same payment, reported against PAN AABCN1204K. Our PAN is AABCN1234K.\n\nBecause the deductee PAN differs, Rs 10,110 of credit does not appear against our account and we are unable to claim it. Could you please file a correction statement for this entry so the credit is reported against AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_PAN",
+    "requestedCorrection": "File a correction statement changing the deductee PAN on this entry to AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/03292, payment dated 2024-06-03, section 194J.",
+      "TDS we recorded: Rs 10,110. Tax deposited per your statement: Rs 10,110.",
+      "PAN reported: AABCN1204K. Our PAN: AABCN1234K.",
+      "Amount not currently claimable by us: Rs 10,110."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "060ad5a42f07f6e759615efc2e08cbd9": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "9972219a0b5760dfcb0f3794c3886852": {
+    "subject": "TDS credit reported against an incorrect PAN — Q1 of FY 2024-25, 194J",
+    "greeting": "Dear Divya Reddy,",
+    "body": "We are reconciling our TDS receivable for Q1 of FY 2024-25 against our Form 26AS and have found an entry that we believe relates to us but is reported against a different PAN.\n\nAgainst our invoice NEX/2024-25/02509, we recorded TDS of Rs 4,940 deducted under section 194J on 2024-06-27. Your statement shows tax of Rs 4,940 deposited under TAN CHGO78236A for the same payment, reported against PAN AABCN1534K. Our PAN is AABCN1234K.\n\nBecause the deductee PAN differs, Rs 4,940 of credit does not appear against our account and we are unable to claim it. Could you please file a correction statement for this entry so the credit is reported against AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_PAN",
+    "requestedCorrection": "File a correction statement changing the deductee PAN on this entry to AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/02509, payment dated 2024-06-27, section 194J.",
+      "TDS we recorded: Rs 4,940. Tax deposited per your statement: Rs 4,940.",
+      "PAN reported: AABCN1534K. Our PAN: AABCN1234K.",
+      "Amount not currently claimable by us: Rs 4,940."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "6cc1369bc8d33192e48452700462b536": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "8cbed80518ba0ed8eb0ee6bd9b3a5273": {
+    "subject": "TDS credit reported against an incorrect PAN — Q3 of FY 2024-25, 194J",
+    "greeting": "Dear Sameer Menon,",
+    "body": "We are reconciling our TDS receivable for Q3 of FY 2024-25 against our Form 26AS and have found an entry that we believe relates to us but is reported against a different PAN.\n\nAgainst our invoice NEX/2024-25/01655, we recorded TDS of Rs 8,650 deducted under section 194J on 2024-10-24. Your statement shows tax of Rs 8,650 deposited under TAN CHGN87207Y for the same payment, reported against PAN AABCN1254K. Our PAN is AABCN1234K.\n\nBecause the deductee PAN differs, Rs 8,650 of credit does not appear against our account and we are unable to claim it. Could you please file a correction statement for this entry so the credit is reported against AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_PAN",
+    "requestedCorrection": "File a correction statement changing the deductee PAN on this entry to AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/01655, payment dated 2024-10-24, section 194J.",
+      "TDS we recorded: Rs 8,650. Tax deposited per your statement: Rs 8,650.",
+      "PAN reported: AABCN1254K. Our PAN: AABCN1234K.",
+      "Amount not currently claimable by us: Rs 8,650."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "65829e7a42839a2a773a0c000eb16507": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "a7892fcb0be209856c31ea69c7081e1b": {
+    "subject": "TDS credit reported against an incorrect PAN — Q1 of FY 2024-25, 194H",
+    "greeting": "Dear Sameer Bose,",
+    "body": "We are reconciling our TDS receivable for Q1 of FY 2024-25 against our Form 26AS and have found an entry that we believe relates to us but is reported against a different PAN.\n\nAgainst our invoice NEX/2024-25/00676, we recorded TDS of Rs 4,730 deducted under section 194H on 2024-05-27. Your statement shows tax of Rs 4,730 deposited under TAN CALZ98632N for the same payment, reported against PAN CABCN1234K. Our PAN is AABCN1234K.\n\nBecause the deductee PAN differs, Rs 4,730 of credit does not appear against our account and we are unable to claim it. Could you please file a correction statement for this entry so the credit is reported against AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_PAN",
+    "requestedCorrection": "File a correction statement changing the deductee PAN on this entry to AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/00676, payment dated 2024-05-27, section 194H.",
+      "TDS we recorded: Rs 4,730. Tax deposited per your statement: Rs 4,730.",
+      "PAN reported: CABCN1234K. Our PAN: AABCN1234K.",
+      "Amount not currently claimable by us: Rs 4,730."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "953ea9c51e38d41c656ad9ab45e66acf": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_TAN",
+      "confidence": 0.84,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductor TAN, where deductor TAN differs, but the deductor name matches. That is the signature of a TAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "tan",
+        "observation": "The field comparison records that deductor TAN differs, but the deductor name matches.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "pan",
+        "observation": "Supporting the same explanation: deductee PAN matches exactly.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_TAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "05703acd19cac4dbb26d426be111b44e": {
+    "subject": "TDS credit reported under a different TAN — Q1 of FY 2024-25, 194J",
+    "greeting": "Dear Sneha Menon,",
+    "body": "We are reconciling our TDS receivable for Q1 of FY 2024-25 and have found an entry that appears to relate to our payment but is reported under a different TAN from the one we have on record.\n\nAgainst our invoice NEX/2024-25/03229, we recorded TDS of Rs 11,765 under section 194J on 2024-05-28, against TAN BLRC91914D. Your statement shows tax of Rs 11,765 for the same payment reported under TAN JAIC77203I.\n\nThe entry therefore does not reconcile to our records and Rs 11,765 remains unclaimable. Could you confirm which entity deducted this tax and, if the reporting TAN is incorrect, file a correction statement?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_TAN",
+    "requestedCorrection": "Confirm the deducting entity and file a correction statement if the reporting TAN is incorrect.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/03229, payment dated 2024-05-28.",
+      "TAN we have on record: BLRC91914D. TAN reported: JAIC77203I.",
+      "TDS we recorded: Rs 11,765. Reported in the statement: Rs 11,765.",
+      "Amount not currently claimable by us: Rs 11,765."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "c4afdaa6c19245accd204c2a8cb43273": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "58f5a8b831441dadc95159135fc0e4b6": {
+    "subject": "TDS credit reported against an incorrect PAN — Q3 of FY 2024-25, 194J",
+    "greeting": "Dear Deepak Pillai,",
+    "body": "We are reconciling our TDS receivable for Q3 of FY 2024-25 against our Form 26AS and have found an entry that we believe relates to us but is reported against a different PAN.\n\nAgainst our invoice NEX/2024-25/03126, we recorded TDS of Rs 10,805 deducted under section 194J on 2024-11-12. Your statement shows tax of Rs 10,805 deposited under TAN AHMA89381Q for the same payment, reported against PAN AABCN1235K. Our PAN is AABCN1234K.\n\nBecause the deductee PAN differs, Rs 10,805 of credit does not appear against our account and we are unable to claim it. Could you please file a correction statement for this entry so the credit is reported against AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_PAN",
+    "requestedCorrection": "File a correction statement changing the deductee PAN on this entry to AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/03126, payment dated 2024-11-12, section 194J.",
+      "TDS we recorded: Rs 10,805. Tax deposited per your statement: Rs 10,805.",
+      "PAN reported: AABCN1235K. Our PAN: AABCN1234K.",
+      "Amount not currently claimable by us: Rs 10,805."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "746ef3ec54f5c9991f526a56defc828a": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_TAN",
+      "confidence": 0.84,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductor TAN, where deductor TAN differs, but the deductor name matches. That is the signature of a TAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "tan",
+        "observation": "The field comparison records that deductor TAN differs, but the deductor name matches.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "pan",
+        "observation": "Supporting the same explanation: deductee PAN matches exactly.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_TAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "03b1a6265be88933b3a413aaf158d4ae": {
+    "subject": "TDS credit reported under a different TAN — Q2 of FY 2024-25, 194J",
+    "greeting": "Dear Sameer Bose,",
+    "body": "We are reconciling our TDS receivable for Q2 of FY 2024-25 and have found an entry that appears to relate to our payment but is reported under a different TAN from the one we have on record.\n\nAgainst our invoice NEX/2024-25/02388, we recorded TDS of Rs 11,990 under section 194J on 2024-08-24, against TAN CALZ98632N. Your statement shows tax of Rs 11,990 for the same payment reported under TAN DELZ50755B.\n\nThe entry therefore does not reconcile to our records and Rs 11,990 remains unclaimable. Could you confirm which entity deducted this tax and, if the reporting TAN is incorrect, file a correction statement?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_TAN",
+    "requestedCorrection": "Confirm the deducting entity and file a correction statement if the reporting TAN is incorrect.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/02388, payment dated 2024-08-24.",
+      "TAN we have on record: CALZ98632N. TAN reported: DELZ50755B.",
+      "TDS we recorded: Rs 11,990. Reported in the statement: Rs 11,990.",
+      "Amount not currently claimable by us: Rs 11,990."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "50fdcff6782d6ad67b8f3ae8f10bb820": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "6245bfee9eca99714f4e2959a1fb0601": {
+    "subject": "TDS credit reported against an incorrect PAN — Q1 of FY 2024-25, 194H",
+    "greeting": "Dear Divya Pillai,",
+    "body": "We are reconciling our TDS receivable for Q1 of FY 2024-25 against our Form 26AS and have found an entry that we believe relates to us but is reported against a different PAN.\n\nAgainst our invoice NEX/2024-25/00782, we recorded TDS of Rs 4,853 deducted under section 194H on 2024-05-16. Your statement shows tax of Rs 4,853 deposited under TAN HYDV29390F for the same payment, reported against PAN AABCN1231K. Our PAN is AABCN1234K.\n\nBecause the deductee PAN differs, Rs 4,853 of credit does not appear against our account and we are unable to claim it. Could you please file a correction statement for this entry so the credit is reported against AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_PAN",
+    "requestedCorrection": "File a correction statement changing the deductee PAN on this entry to AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/00782, payment dated 2024-05-16, section 194H.",
+      "TDS we recorded: Rs 4,853. Tax deposited per your statement: Rs 4,853.",
+      "PAN reported: AABCN1231K. Our PAN: AABCN1234K.",
+      "Amount not currently claimable by us: Rs 4,853."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "c0e2911b61e05a32ac141d2b40bc844f": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "feaab0e12e8201249a6cba54471f276d": {
+    "subject": "TDS credit reported against an incorrect PAN — Q2 of FY 2024-25, 194H",
+    "greeting": "Dear Divya Pillai,",
+    "body": "We are reconciling our TDS receivable for Q2 of FY 2024-25 against our Form 26AS and have found an entry that we believe relates to us but is reported against a different PAN.\n\nAgainst our invoice NEX/2024-25/00709, we recorded TDS of Rs 4,600 deducted under section 194H on 2024-07-27. Your statement shows tax of Rs 4,600 deposited under TAN HYDV29390F for the same payment, reported against PAN AABCN1224K. Our PAN is AABCN1234K.\n\nBecause the deductee PAN differs, Rs 4,600 of credit does not appear against our account and we are unable to claim it. Could you please file a correction statement for this entry so the credit is reported against AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_PAN",
+    "requestedCorrection": "File a correction statement changing the deductee PAN on this entry to AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/00709, payment dated 2024-07-27, section 194H.",
+      "TDS we recorded: Rs 4,600. Tax deposited per your statement: Rs 4,600.",
+      "PAN reported: AABCN1224K. Our PAN: AABCN1234K.",
+      "Amount not currently claimable by us: Rs 4,600."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "8fa15d74a8e0d95cb13397a30b14f7b3": {
+    "finding": {
+      "rootCause": "DEDUCTOR_NOT_FILED",
+      "confidence": 0.95,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductor TAN, where 51 statement row(s) were considered and none qualified. That is the signature of a Never filed in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "tan",
+        "observation": "The field comparison records that 51 statement row(s) were considered and none qualified.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "candidateCount",
+        "observation": "The blocking indexes surfaced no counterpart worth scoring.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_MISSING_TDS_RETURN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "f2e2d0936049dc03f771441886f2d8b6": {
+    "subject": "TDS deducted but not yet reflected in Form 26AS — Q1 of FY 2024-25, 194J",
+    "greeting": "Dear Karthik Reddy,",
+    "body": "We are reconciling our TDS receivable for Q1 of FY 2024-25 and cannot locate a corresponding entry in our Form 26AS for one of your payments.\n\nAgainst our invoice NEX/2024-25/02816, tax of Rs 11,460 was deducted under section 194J on 2024-05-25, on a gross amount of Rs 1,14,600. We have checked the statement for this period and the adjacent one and find no entry under TAN CALL76275B for this payment.\n\nAs a result Rs 11,460 of credit is not available to us. Could you confirm whether the quarterly statement covering this payment has been filed, and arrange for it to be reported against PAN AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_MISSING_TDS_RETURN",
+    "requestedCorrection": "Confirm the filing status for Q1 of FY 2024-25 and report this deduction against PAN AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/02816, payment dated 2024-05-25.",
+      "TDS deducted per our records: Rs 11,460 under section 194J.",
+      "No entry found under TAN CALL76275B for this payment.",
+      "Amount not currently claimable by us: Rs 11,460."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "fc6780693377df5aac06aea3684a97e7": {
+    "finding": {
+      "rootCause": "DEDUCTOR_NOT_FILED",
+      "confidence": 0.95,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductor TAN, where 69 statement row(s) were considered and none qualified. That is the signature of a Never filed in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "tan",
+        "observation": "The field comparison records that 69 statement row(s) were considered and none qualified.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "candidateCount",
+        "observation": "The blocking indexes surfaced no counterpart worth scoring.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_MISSING_TDS_RETURN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "e54b2a8194a7117e09c66354c6293dcb": {
+    "subject": "TDS deducted but not yet reflected in Form 26AS — Q2 of FY 2024-25, 194J",
+    "greeting": "Dear Meera Sharma,",
+    "body": "We are reconciling our TDS receivable for Q2 of FY 2024-25 and cannot locate a corresponding entry in our Form 26AS for one of your payments.\n\nAgainst our invoice NEX/2024-25/01033, tax of Rs 9,280 was deducted under section 194J on 2024-07-22, on a gross amount of Rs 92,800. We have checked the statement for this period and the adjacent one and find no entry under TAN MUMF73891I for this payment.\n\nAs a result Rs 9,280 of credit is not available to us. Could you confirm whether the quarterly statement covering this payment has been filed, and arrange for it to be reported against PAN AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_MISSING_TDS_RETURN",
+    "requestedCorrection": "Confirm the filing status for Q2 of FY 2024-25 and report this deduction against PAN AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/01033, payment dated 2024-07-22.",
+      "TDS deducted per our records: Rs 9,280 under section 194J.",
+      "No entry found under TAN MUMF73891I for this payment.",
+      "Amount not currently claimable by us: Rs 9,280."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "a6d0221bce9e868692b942e298715a45": {
+    "finding": {
+      "rootCause": "DEDUCTOR_NOT_FILED",
+      "confidence": 0.95,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductor TAN, where 59 statement row(s) were considered and none qualified. That is the signature of a Never filed in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "tan",
+        "observation": "The field comparison records that 59 statement row(s) were considered and none qualified.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "candidateCount",
+        "observation": "The blocking indexes surfaced no counterpart worth scoring.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_MISSING_TDS_RETURN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "c0da7137dd2bc51e6a6288bfbf355180": {
+    "subject": "TDS deducted but not yet reflected in Form 26AS — Q2 of FY 2024-25, 194J",
+    "greeting": "Dear Sameer Menon,",
+    "body": "We are reconciling our TDS receivable for Q2 of FY 2024-25 and cannot locate a corresponding entry in our Form 26AS for one of your payments.\n\nAgainst our invoice NEX/2024-25/05881, tax of Rs 9,380 was deducted under section 194J on 2024-08-02, on a gross amount of Rs 93,800. We have checked the statement for this period and the adjacent one and find no entry under TAN CHGN87207Y for this payment.\n\nAs a result Rs 9,380 of credit is not available to us. Could you confirm whether the quarterly statement covering this payment has been filed, and arrange for it to be reported against PAN AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_MISSING_TDS_RETURN",
+    "requestedCorrection": "Confirm the filing status for Q2 of FY 2024-25 and report this deduction against PAN AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/05881, payment dated 2024-08-02.",
+      "TDS deducted per our records: Rs 9,380 under section 194J.",
+      "No entry found under TAN CHGN87207Y for this payment.",
+      "Amount not currently claimable by us: Rs 9,380."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "1a74b1fd3a61c6cb90e858a78f0da3ef": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "f81cc4a90837f41e3def276f9ecc3f4d": {
+    "subject": "TDS credit reported against an incorrect PAN — Q2 of FY 2024-25, 194H",
+    "greeting": "Dear Aarti Chatterjee,",
+    "body": "We are reconciling our TDS receivable for Q2 of FY 2024-25 against our Form 26AS and have found an entry that we believe relates to us but is reported against a different PAN.\n\nAgainst our invoice NEX/2024-25/05833, we recorded TDS of Rs 5,500 deducted under section 194H on 2024-07-21. Your statement shows tax of Rs 5,500 deposited under TAN AHMP88743P for the same payment, reported against PAN AABCN1235K. Our PAN is AABCN1234K.\n\nBecause the deductee PAN differs, Rs 5,500 of credit does not appear against our account and we are unable to claim it. Could you please file a correction statement for this entry so the credit is reported against AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_PAN",
+    "requestedCorrection": "File a correction statement changing the deductee PAN on this entry to AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/05833, payment dated 2024-07-21, section 194H.",
+      "TDS we recorded: Rs 5,500. Tax deposited per your statement: Rs 5,500.",
+      "PAN reported: AABCN1235K. Our PAN: AABCN1234K.",
+      "Amount not currently claimable by us: Rs 5,500."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "f5e9ffd202cdea56ea0f88467b58eb22": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "c465721ad8f41c1550bef4cd53be6d8d": {
+    "subject": "TDS credit reported against an incorrect PAN — Q2 of FY 2024-25, 194J",
+    "greeting": "Dear Meera Banerjee,",
+    "body": "We are reconciling our TDS receivable for Q2 of FY 2024-25 against our Form 26AS and have found an entry that we believe relates to us but is reported against a different PAN.\n\nAgainst our invoice NEX/2024-25/05527, we recorded TDS of Rs 5,210 deducted under section 194J on 2024-07-08. Your statement shows tax of Rs 5,210 deposited under TAN INDN14360E for the same payment, reported against PAN AABCN1434K. Our PAN is AABCN1234K.\n\nBecause the deductee PAN differs, Rs 5,210 of credit does not appear against our account and we are unable to claim it. Could you please file a correction statement for this entry so the credit is reported against AABCN1234K?\n\nWe would be glad to share our invoice and payment details if that helps. Thank you for your assistance.\n\nRegards,\nNexora Technologies Pvt Ltd",
+    "requestedAction": "FILE_CORRECTION_STATEMENT_PAN",
+    "requestedCorrection": "File a correction statement changing the deductee PAN on this entry to AABCN1234K.",
+    "supportingFacts": [
+      "Our invoice NEX/2024-25/05527, payment dated 2024-07-08, section 194J.",
+      "TDS we recorded: Rs 5,210. Tax deposited per your statement: Rs 5,210.",
+      "PAN reported: AABCN1434K. Our PAN: AABCN1234K.",
+      "Amount not currently claimable by us: Rs 5,210."
+    ],
+    "tone": "PROFESSIONAL",
+    "requiresHumanApproval": true
+  },
+  "f182b392a7dd648fedbe95f40828f28b": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except deductee pan, where deductee PAN differs in 1 character. That is what a pan mismatch looks like in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "pan",
+        "observation": "Supporting the same explanation: deductee PAN differs in 1 character.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  },
+  "2a4c2b97d8d8f71e15882ad09702fef7": {
+    "finding": {
+      "rootCause": "DEDUCTOR_WRONG_PAN",
+      "confidence": 0.92,
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
+      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
+    },
+    "evidence": [
+      {
+        "field": "pan",
+        "observation": "The field comparison records that deductee PAN differs in 1 character.",
+        "importance": "HIGH"
+      },
+      {
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
+        "importance": "MEDIUM"
+      }
+    ],
+    "recovery": {
+      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
+      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
+      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
+      "estimatedEffort": "LOW"
+    },
+    "communication": {
+      "shouldContactDeductor": true,
+      "reason": "The party who filed the statement is the only one who can amend it."
+    },
+    "uncertainty": {
+      "hasMaterialUncertainty": false,
+      "reason": ""
+    }
+  }
+}

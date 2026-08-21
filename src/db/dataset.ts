@@ -18,7 +18,7 @@ import {
   type EngineCreditRow,
   type EngineLedgerRow,
 } from "@/core/match";
-import { generateDataset } from "@/data/generator";
+import { DEFAULT_SEED, generateDataset } from "@/data/generator";
 import { prisma } from "@/db/client";
 
 export interface EngineDataset {
@@ -85,6 +85,12 @@ export interface IngestSummary {
   rowsPresent: number;
   /** True when the rows were already there and nothing was written. */
   alreadyIngested: boolean;
+  /**
+   * True when the regenerated dataset does not match the persisted one, so no
+   * rows were written. Verification then honestly reports no revised data rather
+   * than reconciling against a foreign statement.
+   */
+  datasetMismatch: boolean;
 }
 
 /**
@@ -98,10 +104,12 @@ export interface IngestSummary {
  * Idempotent. Calling it twice inserts nothing the second time.
  */
 export async function ingestRevisedStatement(input: {
-  seed: number;
+  /** The generator seed the persisted data came from. */
+  seed?: number | null;
   statementVersion?: number;
 }): Promise<IngestSummary> {
   const statementVersion = input.statementVersion ?? 2;
+  const seed = input.seed ?? DEFAULT_SEED;
 
   const existing = await prisma.taxCreditEntry.count({
     where: { version: statementVersion },
@@ -112,10 +120,45 @@ export async function ingestRevisedStatement(input: {
       rowsInserted: 0,
       rowsPresent: existing,
       alreadyIngested: true,
+      datasetMismatch: false,
     };
   }
 
-  const dataset = generateDataset(input.seed);
+  const dataset = generateDataset(seed);
+
+  // ── Integrity check ──────────────────────────────────────────────────────
+  // A revised statement is only meaningful for the dataset it was generated
+  // with. Regenerating from the wrong seed would silently reconcile the ledger
+  // against a foreign statement and produce a confident, wrong verdict — so the
+  // regenerated original is compared against the persisted one first, and a
+  // disagreement refuses rather than guesses.
+  const persisted = await prisma.taxCreditEntry.findMany({
+    where: { version: 1 },
+    select: { id: true, tdsCreditedPaise: true },
+    orderBy: { id: "asc" },
+  });
+  const regenerated = dataset.credits
+    .filter((c) => c.version === 1)
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+
+  const matches =
+    persisted.length === regenerated.length &&
+    persisted.every(
+      (row, index) =>
+        row.id === regenerated[index]?.id &&
+        row.tdsCreditedPaise === regenerated[index]?.tdsCreditedPaise,
+    );
+
+  if (!matches) {
+    return {
+      statementVersion,
+      rowsInserted: 0,
+      rowsPresent: 0,
+      alreadyIngested: false,
+      datasetMismatch: true,
+    };
+  }
+
   const revised = dataset.revisedQ3Credits.filter((c) => c.version === statementVersion);
 
   const CHUNK = 500;
@@ -146,5 +189,6 @@ export async function ingestRevisedStatement(input: {
     rowsInserted: revised.length,
     rowsPresent: revised.length,
     alreadyIngested: false,
+    datasetMismatch: false,
   };
 }

@@ -388,9 +388,11 @@ export async function verifyCase(input: {
     );
   }
 
-  // ── The revised statement. Ingested from the Phase 1 fixture, once.
+  // ── The revised statement. Ingested from the Phase 1 fixture, once. A seed
+  //    mismatch refuses rather than ingesting a foreign statement; the dataset
+  //    then carries no revised rows and the verdict is NO_REVISED_DATA.
   if (statementVersion > 1) {
-    await ingestRevisedStatement({ seed: row.run.seed ?? 0, statementVersion });
+    await ingestRevisedStatement({ seed: row.run.seed, statementVersion });
   }
 
   const dataset = await loadEngineDataset(statementVersion);

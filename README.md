@@ -10,12 +10,11 @@ Implementation plan and scope freeze: [`PLAN.md`](./PLAN.md).
 > **Prototype on synthetic data.** Not connected to any Razorpay system, and not
 > tax advice. Every dataset in this repo is generated.
 
-**Current state: Phase 6 complete — the recovery loop closes.** The deterministic
-engine reconciles at **99.88% macro-F1** and scores every case; the AI
-Investigator explains one case at a time; the Communication Agent drafts the
-deductor request and only a named human can send it; and a case reaches
-`RECOVERED` only when the same engine, re-run over a revised 26AS, proves it. No
-UI yet — see [Build phases](#build-phases).
+**Current state: complete.** The deterministic engine reconciles at **99.88%
+macro-F1** and scores every case; the AI Investigator explains one case at a
+time; the Communication Agent drafts the deductor request and only a named human
+can send it; a case reaches `RECOVERED` only when the same engine, re-run over a
+revised 26AS, proves it — and the operator UI drives that whole loop.
 
 ---
 
@@ -29,10 +28,17 @@ npm run seed
 npm run dev
 ```
 
-Then open <http://localhost:3000> and <http://localhost:3000/api/health>.
+Then, with the server running, reconcile once and build the offline AI fixtures:
+
+```bash
+curl -X POST localhost:3000/api/reconcile && npm run ai:cache
+```
+
+Restart the dev server after `ai:cache` — the fixture file is read once per
+process. Open <http://localhost:3000>.
 
 `npm install` runs `prisma generate` automatically (postinstall), so the Prisma
-client is present on a fresh clone. No Anthropic API key is needed until Phase 4.
+client is present on a fresh clone. **No API key is needed at any point.**
 
 ## Scripts
 
@@ -52,6 +58,7 @@ client is present on a fresh clone. No Anthropic API key is needed until Phase 4
 | `npm run seed` | Generate, validate and write to SQLite |
 | `npm run fixtures` | Regenerate the committed CSV fixtures |
 | `npm run eval` | Reconcile and score the engine against held-out ground truth |
+| `npm run ai:cache` | Write `fixtures/ai-cache.json` so the agents work offline |
 
 `generate`, `seed`, `fixtures` and `eval` accept a seed: `npm run eval -- 999`.
 `npm run eval -- --golden` scores the 26 hand-built edge cases instead.
@@ -151,7 +158,60 @@ request time.
 | 4 | AI gateway and Investigator agent | **done** |
 | 5 | Communication drafting, guardrails, human approval gate | **done** |
 | 6 | Revised 26AS ingest, re-reconciliation, verified recovery | **done** |
-| 7 | Operator UI: dashboard, workspace, queue, case detail | next |
+| 7 | Operator UI: dashboard, recovery queue, case workspace | **done** |
+
+## Operator UI
+
+Three screens, server-rendered. Reads go through a thin projection layer
+([`src/db/views.ts`](./src/db/views.ts)) that selects persisted columns and
+formats them; **every consequential action posts to the existing API routes**, so
+no business logic is duplicated in React.
+
+| Route | What it is for |
+|---|---|
+| `/` | Executive dashboard: potential recovery, open cases, verified recovered, recovery rate, the pipeline, the root-cause breakdown, and the activity feed |
+| `/cases` | The operator work queue — search, status and root-cause filters, four sorts, pagination, highest priority first |
+| `/cases/:caseId` | The case workspace: deterministic finding, ledger-vs-26AS evidence, recovery intelligence, AI investigation, correction request with the approval gate, verification proof, and the full event trail |
+
+**Money is never ambiguous.** Four figures are kept distinct everywhere they
+appear — *potential recovery* (identified as unclaimable), *identified gap*,
+*verified recovered* (proven by re-reconciliation), and *remaining*. A case shows
+a recovered amount only when the backend says it is `RECOVERED`. Amounts cross to
+the browser as pre-formatted strings plus exact integer paise; no float
+arithmetic happens in the UI.
+
+**The UI decides nothing.** Approve and reject render only when the backend's own
+`canApprove` / `canReject` say so. The next-step control on a case is chosen from
+the persisted status, and the endpoint still refuses anything the state machine
+forbids — a refusal is shown verbatim rather than swallowed. Consequential
+actions name their consequence before they run ("This marks the case as
+contacted. Delivery is simulated — no email is sent.").
+
+**The evidence table defers to the engine.** Field verdicts come from the stored
+per-signal results, not from comparing the two displayed strings — `Q3 · FY
+2024-25` and `Q3 · AY 2025-26` are the same period, and a naive diff would report
+a mismatch the engine never found.
+
+### Offline by default
+
+`AI_MODE=cached` and `fixtures/ai-cache.json` make the whole product work with no
+API key. Those cache entries are **deterministic fixtures, not recorded model
+output** — written by `npm run ai:cache` from each case's own evidence — and the
+UI labels an investigation served from them as a *replayed fixture*. A quiet
+"Simulation Mode" chip sits in the header, and the simulated-delivery notice on
+every letter is never hidden.
+
+### The demo path
+
+1. `/` — ₹52.86 L identified across 1,408 recoverable claims, nothing recovered yet
+2. Open the ₹4.26 L PAN mismatch (H1)
+3. Deterministic finding, then the ledger-vs-26AS evidence: `AABCN1234K` against `AABCN1234R`, everything else matching
+4. Run investigation → root cause and remedy
+5. Draft correction request → `Awaiting Approval`
+6. **Approve & contact** → `CONTACTED` → `AWAITING_RESPONSE`, delivery simulated
+7. Simulate the deductor's correction → `CORRECTION_EXPECTED` (still ₹0 recovered)
+8. Verify against the revised 26AS → the same engine returns **MATCHED, L1 exact**
+9. **RECOVERED ₹4,26,000**, 8/8 criteria, remaining ₹0
 
 ## Closed-loop recovery verification
 

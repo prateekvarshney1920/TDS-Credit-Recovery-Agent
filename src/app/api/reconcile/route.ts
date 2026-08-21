@@ -15,7 +15,7 @@ export const maxDuration = 60;
 
 const BodySchema = z
   .object({
-    /** 1 = original statement, 2 = revised. Phase 7 uses 2. */
+    /** 1 = original statement, 2 = revised. Verification uses 2. */
     statementVersion: z.union([z.literal(1), z.literal(2)]).default(1),
     /**
      * Reference date for ageing and urgency, as YYYY-MM-DD. Defaults to six

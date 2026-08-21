@@ -1,208 +1,248 @@
-import { CircleCheck, CircleDashed, CircleX, Database } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { APP } from "@/config/app";
-import { env, hasAnthropicKey } from "@/config/env";
-import { checkDatabase } from "@/db/health";
-import { formatInr, formatInrCompact, formatPeriod, maskPan } from "@/lib/format";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { CaseTable, shortId } from "@/components/case-table";
+import { Amount, Metric } from "@/components/metric";
+import { Pipeline } from "@/components/pipeline";
+import { Chip } from "@/components/ui/chip";
+import { Panel, PanelHeader, PanelState } from "@/components/ui/panel";
+import { dashboardData, heroCaseIds } from "@/db/views";
+import {
+  eventLabel,
+  eventTone,
+  rootCauseLabel,
+  TONE_DOT,
+} from "@/lib/labels";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-const TABLES = [
-  "Deductor",
-  "LedgerEntry",
-  "TaxCreditEntry",
-  "MatchLink",
-  "MismatchCase",
-  "Communication",
-  "CaseEvent",
-  "AiCall",
-  "ReconRun",
-] as const;
+export const metadata = {
+  title: "Recovery Dashboard",
+};
 
-const PHASES = [
-  { n: 0, name: "Foundation", detail: "Repo, app shell, Prisma + SQLite, health check", done: true },
-  { n: 1, name: "Domain + dataset", detail: "Domain types, state machine, deterministic generator", done: false },
-  { n: 2, name: "Reconciliation engine", detail: "Normalisation, L1–L4 matching, accuracy harness", done: false },
-  { n: 3, name: "Recovery scoring", detail: "Recovery probability, five-factor priority score", done: false },
-  { n: 4, name: "AI investigation", detail: "AI gateway, tool-using Investigator", done: false },
-  { n: 5, name: "Communication", detail: "Templates, drafting, fact fence, approval gate", done: false },
-  { n: 6, name: "Operator UI", detail: "Dashboard, workspace, queue, case detail", done: false },
-  { n: 7, name: "Closed loop", detail: "Reply triage, revised 26AS, recovery verification", done: false },
-] as const;
+export default async function DashboardPage() {
+  const data = await dashboardData();
 
-function StatusRow({
-  label,
-  ok,
-  value,
-  pending = false,
-}: {
-  label: string;
-  ok: boolean;
-  value: string;
-  pending?: boolean;
-}) {
-  const Icon = pending ? CircleDashed : ok ? CircleCheck : CircleX;
-  const tone = pending
-    ? "text-muted-foreground"
-    : ok
-      ? "text-emerald-600 dark:text-emerald-500"
-      : "text-destructive";
+  if (!data) {
+    return (
+      <div className="space-y-5">
+        <PageIntro />
+        <Panel>
+          <PanelState
+            title="No reconciliation run yet"
+            detail="Seed the synthetic dataset and run a reconciliation, then this dashboard reports on it. Nothing here is ever placeholder data."
+            action={
+              <code className="rounded border bg-muted px-2 py-1 font-mono text-[11.5px]">
+                npm run seed && curl -X POST localhost:3000/api/reconcile
+              </code>
+            }
+          />
+        </Panel>
+      </div>
+    );
+  }
+
+  const { kpi, run } = data;
+  const heroes = await heroCaseIds();
+  const heroCaseId = heroes["led_hero_01"];
 
   return (
-    <div className="flex items-center gap-3 py-2 text-sm">
-      <Icon className={`size-4 shrink-0 ${tone}`} aria-hidden />
-      <span className="min-w-0 flex-1 truncate text-muted-foreground">{label}</span>
-      <span className="font-mono text-[12px] tabular-nums">{value}</span>
+    <div className="space-y-5">
+      <PageIntro heroCaseId={heroCaseId} />
+
+      {/* ── KPIs ─────────────────────────────────────────────────────────── */}
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Metric
+          label="Potential Recovery"
+          value={kpi.potentialRecovery.compact}
+          caveat="Identified as unclaimable. Not recovered."
+          detail={
+            <span className="text-muted-foreground">
+              <Amount value={kpi.potentialRecovery} /> across{" "}
+              {kpi.recoveryRate.eligibleCases.toLocaleString("en-IN")} claims
+            </span>
+          }
+        />
+        <Metric
+          label="Open Recovery Cases"
+          value={kpi.openCases.toLocaleString("en-IN")}
+          caveat="On the deductor-recovery track, not yet closed."
+          detail={
+            <Link href="/cases" className="text-brand hover:underline">
+              Open the recovery queue →
+            </Link>
+          }
+        />
+        <Metric
+          label="Verified Recovered"
+          value={kpi.recoveredAmount.compact}
+          caveat="Proven by re-reconciliation. Never asserted."
+          tone={kpi.recoveredAmount.isZero ? "neutral" : "success"}
+          emphasis={!kpi.recoveredAmount.isZero}
+          detail={
+            <span className="text-muted-foreground">
+              {kpi.recoveryRate.recoveredCases.toLocaleString("en-IN")} case
+              {kpi.recoveryRate.recoveredCases === 1 ? "" : "s"} verified
+            </span>
+          }
+        />
+        <Metric
+          label="Recovery Rate"
+          value={`${kpi.recoveryRate.percent.toFixed(1)}%`}
+          caveat="Verified recovered ÷ potential recovery."
+          detail={
+            <span className="text-muted-foreground">
+              {kpi.recoveryRate.recoveredCases.toLocaleString("en-IN")} of{" "}
+              {kpi.recoveryRate.eligibleCases.toLocaleString("en-IN")} recoverable
+              claims
+            </span>
+          }
+        />
+      </div>
+
+      {/* ── Pipeline + breakdown ─────────────────────────────────────────── */}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <Panel>
+          <PanelHeader
+            title="Recovery pipeline"
+            description="Every case, by workflow stage. Amounts are the identified gap at that stage."
+          />
+          <Pipeline stages={data.pipeline} />
+        </Panel>
+
+        <Panel>
+          <PanelHeader
+            title="Why credits are blocked"
+            description="Root cause of the identified gap, from the deterministic engine."
+          />
+          {data.rootCauses.length === 0 ? (
+            <PanelState title="No recovery cases in this run" />
+          ) : (
+            <ul className="divide-y">
+              {data.rootCauses.slice(0, 8).map((cause) => (
+                <li
+                  key={cause.rootCause ?? "unknown"}
+                  className="grid grid-cols-[1fr_auto_auto] items-center gap-4 px-4 py-2"
+                >
+                  <div className="min-w-0">
+                    <div className="truncate text-[12.5px] font-medium">
+                      {rootCauseLabel(cause.rootCause)}
+                    </div>
+                    <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-brand/60"
+                        style={{ width: `${Math.max(cause.share, 0.5)}%` }}
+                      />
+                    </div>
+                  </div>
+                  <span className="w-12 text-right text-[12px] text-muted-foreground tabular-nums">
+                    {cause.count.toLocaleString("en-IN")}
+                  </span>
+                  <span className="w-24 text-right text-[12.5px] font-medium">
+                    <Amount value={cause.amount} compact dashIfZero />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
+
+      {/* ── Top opportunities ────────────────────────────────────────────── */}
+      <Panel>
+        <PanelHeader
+          title="Top recovery opportunities"
+          description="Ranked by the Phase 3 priority score — financial impact, recovery probability, evidence confidence, urgency and effort."
+          action={
+            <Link
+              href="/cases"
+              className="inline-flex items-center gap-1 text-[12px] text-brand hover:underline"
+            >
+              All cases <ArrowRight className="size-3" aria-hidden />
+            </Link>
+          }
+        />
+        <CaseTable
+          rows={data.topOpportunities}
+          emptyTitle="No recovery cases in this run"
+        />
+      </Panel>
+
+      {/* ── Activity ─────────────────────────────────────────────────────── */}
+      <Panel>
+        <PanelHeader
+          title="Recent recovery activity"
+          description="Case events, newest first. Every line is a recorded action — nothing is inferred."
+        />
+        {data.activity.length === 0 ? (
+          <PanelState
+            title="No activity yet"
+            detail="Investigate a case, draft a correction request, or verify a recovery, and it appears here."
+          />
+        ) : (
+          <ul className="divide-y">
+            {data.activity.map((event) => (
+              <li key={event.id} className="flex items-center gap-3 px-4 py-2">
+                <span
+                  className={cn(
+                    "size-1.5 shrink-0 rounded-full",
+                    TONE_DOT[eventTone(event.type)],
+                  )}
+                  aria-hidden
+                />
+                <span className="w-52 shrink-0 text-[12.5px] font-medium">
+                  {eventLabel(event.type)}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-[12px] text-muted-foreground">
+                  {event.summary}
+                </span>
+                <Chip>{event.actor}</Chip>
+                <Link
+                  href={`/cases/${event.caseId}`}
+                  className="w-20 shrink-0 text-right font-mono text-[11px] text-brand hover:underline"
+                >
+                  {shortId(event.caseId)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+
+      <p className="text-[11px] text-muted-foreground">
+        Reconciliation run <span className="font-mono">{run.id}</span> · as of{" "}
+        {run.asOf} · statement v{run.statementVersion} ·{" "}
+        {run.ledgerCount.toLocaleString("en-IN")} ledger rows ·{" "}
+        {run.creditCount.toLocaleString("en-IN")} Form 26AS rows ·{" "}
+        {run.matchedCount.toLocaleString("en-IN")} reconciled
+      </p>
     </div>
   );
 }
 
-export default async function Page() {
-  const database = await checkDatabase();
-
+function PageIntro({ heroCaseId }: { heroCaseId?: string }) {
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Dashboard</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Placeholder route. The executive dashboard is built in Phase 6 — this
-            page exists to prove the foundation is wired end to end.
-          </p>
-        </div>
-        <Badge variant="outline" className="font-mono">
-          Phase 0 · Foundation
-        </Badge>
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 className="text-[19px] font-semibold tracking-tight">
+          Recover TDS credits that exist but cannot be claimed
+        </h1>
+        <p className="mt-1 max-w-3xl text-[12.5px] leading-relaxed text-muted-foreground">
+          The deterministic engine reconciles the TDS receivable ledger against
+          Form 26AS and is the source of financial truth. AI investigates why a
+          credit is blocked and drafts the correction request. A human approves
+          before anyone is contacted. Recovery is proven by re-reconciliation.
+        </p>
       </div>
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium">Foundation checks</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="divide-y">
-              <StatusRow label="Next.js App Router" ok value="15.5" />
-              <StatusRow label="TypeScript strict mode" ok value="enabled" />
-              <StatusRow label="Tailwind + shadcn/ui" ok value="v4" />
-              <StatusRow
-                label="SQLite via Prisma"
-                ok={database.ok}
-                value={database.ok ? `${database.latencyMs} ms` : "unreachable"}
-              />
-              <StatusRow
-                label="Anthropic API key"
-                ok={hasAnthropicKey}
-                pending={!hasAnthropicKey}
-                value={hasAnthropicKey ? "configured" : "Phase 4"}
-              />
-              <StatusRow label="AI mode" ok pending value={env.AI_MODE} />
-            </div>
-            {!database.ok ? (
-              <p className="mt-3 rounded border border-destructive/40 bg-destructive/5 p-2 text-[12px] text-destructive">
-                {database.error} — run <span className="font-mono">npm run db:push</span>.
-              </p>
-            ) : null}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-sm font-medium">
-              <Database className="size-4 text-muted-foreground" aria-hidden />
-              Schema ({TABLES.length} tables)
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5">
-              {TABLES.map((t) => (
-                <li key={t} className="font-mono text-[12px] text-muted-foreground">
-                  {t}
-                </li>
-              ))}
-            </ul>
-            <Separator className="my-3" />
-            <p className="text-[12px] text-muted-foreground">
-              Empty by design. The deterministic generator lands in Phase 1.
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium">
-              Display conventions
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 pt-0 text-sm">
-            <div className="flex items-baseline justify-between gap-4">
-              <span className="text-muted-foreground">Indian grouping</span>
-              <span className="font-mono tabular-nums">{formatInr(42_600_000n)}</span>
-            </div>
-            <div className="flex items-baseline justify-between gap-4">
-              <span className="text-muted-foreground">Compact</span>
-              <span className="font-mono tabular-nums">
-                {formatInrCompact(2_400_000_000n)}
-              </span>
-            </div>
-            <div className="flex items-baseline justify-between gap-4">
-              <span className="text-muted-foreground">Masked PAN</span>
-              <span className="font-mono">{maskPan(APP.entity.pan)}</span>
-            </div>
-            <div className="flex items-baseline justify-between gap-4">
-              <span className="text-muted-foreground">Period</span>
-              <span className="font-mono">
-                {formatPeriod(APP.entity.financialYear, 3)}
-              </span>
-            </div>
-            <Separator className="my-3" />
-            <p className="text-[12px] text-muted-foreground">
-              Amounts are integer paise end to end. Rupees exist only here, at the
-              display boundary.
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm font-medium">Build progress</CardTitle>
-        </CardHeader>
-        <CardContent className="pt-0">
-          <ol className="divide-y">
-            {PHASES.map((p) => (
-              <li key={p.n} className="flex items-center gap-3 py-2">
-                {p.done ? (
-                  <CircleCheck
-                    className="size-4 shrink-0 text-emerald-600 dark:text-emerald-500"
-                    aria-hidden
-                  />
-                ) : (
-                  <CircleDashed
-                    className="size-4 shrink-0 text-muted-foreground/50"
-                    aria-hidden
-                  />
-                )}
-                <span className="w-14 shrink-0 font-mono text-[12px] text-muted-foreground tabular-nums">
-                  P{p.n}
-                </span>
-                <span
-                  className={
-                    p.done ? "w-40 shrink-0 text-sm font-medium" : "w-40 shrink-0 text-sm"
-                  }
-                >
-                  {p.name}
-                </span>
-                <span className="min-w-0 flex-1 truncate text-[12px] text-muted-foreground">
-                  {p.detail}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </CardContent>
-      </Card>
+      {heroCaseId ? (
+        <Link
+          href={`/cases/${heroCaseId}`}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-[12.5px] font-medium text-primary-foreground transition-colors hover:bg-primary/85"
+        >
+          Open the ₹4.26L PAN mismatch
+          <ArrowRight className="size-3.5" aria-hidden />
+        </Link>
+      ) : null}
     </div>
   );
 }

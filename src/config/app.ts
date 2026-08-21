@@ -15,10 +15,8 @@ export const APP = {
   dataIsSynthetic: true,
 } as const;
 
-/** Primary navigation. `enabled` flips on as each phase lands. */
+/** Primary navigation. */
 export const NAV = [
-  { href: "/", label: "Dashboard", phase: 6, enabled: true },
-  { href: "/reconciliation", label: "Reconciliation", phase: 6, enabled: false },
-  { href: "/queue", label: "Recovery Queue", phase: 6, enabled: false },
-  { href: "/analytics", label: "Analytics", phase: 8, enabled: false },
+  { href: "/", label: "Dashboard" },
+  { href: "/cases", label: "Recovery Queue" },
 ] as const;

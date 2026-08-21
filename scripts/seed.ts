@@ -5,7 +5,7 @@
  *   npm run seed -- 999     (any other seed)
  *
  * Idempotent: clears the tables it owns, then rewrites them. Only version-1
- * credits are inserted — the revised Q3 statement stays a fixture until Phase 7
+ * credits are inserted — the revised Q3 statement stays a fixture until verification
  * ingests it, because recovery has to be *derived* by re-reconciling, not seeded.
  */
 
@@ -39,6 +39,8 @@ async function main() {
 
   // Delete children before parents. These are all the tables Phase 1 owns;
   // cases, links and runs are created by the Phase 2 engine.
+  await prisma.verification.deleteMany();
+  await prisma.investigation.deleteMany();
   await prisma.aiCall.deleteMany();
   await prisma.caseEvent.deleteMany();
   await prisma.communication.deleteMany();
@@ -128,7 +130,7 @@ async function main() {
     `  generated in ${generatedMs.toFixed(0)} ms · total ${elapsedMs.toFixed(0)} ms`,
   );
   console.log(
-    `  revised Q3 statement (${dataset.revisedQ3Credits.length} rows) left as a fixture for Phase 7`,
+    `  revised Q3 statement (${dataset.revisedQ3Credits.length} rows) left as a fixture for verification`,
   );
 }
 

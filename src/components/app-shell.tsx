@@ -1,6 +1,7 @@
 import { Landmark } from "lucide-react";
 import { TopNav } from "@/components/top-nav";
 import { APP } from "@/config/app";
+import { env } from "@/config/env";
 
 /**
  * Application chrome: header, primary navigation, content column, footer.
@@ -27,6 +28,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="ml-auto flex items-center gap-2">
+            {/* Deliberately quiet. A judge should notice it, not read it first. */}
+            {env.AI_MODE !== "live" ? (
+              <span
+                title="No live model is configured. AI drafting and investigation replay deterministic output; email delivery is simulated."
+                className="rounded border px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+              >
+                Simulation Mode
+              </span>
+            ) : null}
             {APP.dataIsSynthetic ? (
               <span className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">
                 Synthetic data

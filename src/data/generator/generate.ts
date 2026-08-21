@@ -688,11 +688,11 @@ export const REVISED_Q3_CORRECTION_RATE = 0.45;
  * A full restatement of quarter 3 at version 2 — what a re-downloaded 26AS looks
  * like after a round of correction statements.
  *
- * Merge rule for Phase 7: for a given quarter, the highest version present is
+ * Merge rule: for a given quarter, the highest version present is
  * the authoritative statement. Rows that were not corrected are carried over
  * unchanged; a duplicate that was withdrawn simply does not reappear.
  *
- * Nothing here marks a case "recovered". Recovery is derived in Phase 7 by
+ * Nothing here marks a case "recovered". Recovery is derived by
  * re-running the same reconciliation engine over this statement.
  */
 function buildRevisedQ3(

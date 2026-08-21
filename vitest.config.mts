@@ -18,7 +18,13 @@ export default defineConfig({
      * enough for the persistence and API suites.
      */
     testTimeout: 60_000,
-    hookTimeout: 60_000,
+    /**
+     * Teardown is heavier than any single test: a suite that ingested the revised
+     * statement deletes ~1,580 credit rows plus the cases, links and events built
+     * on top of them, all as sequential SQLite deletes. 60 seconds was enough
+     * until the UI read-layer suite added a third pass over the same tables.
+     */
+    hookTimeout: 180_000,
     include: ["src/**/*.test.ts"],
     exclude: ["src/generated/**", "node_modules/**"],
   },
