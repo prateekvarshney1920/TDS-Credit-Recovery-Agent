@@ -10,9 +10,9 @@ Implementation plan and scope freeze: [`PLAN.md`](./PLAN.md).
 > **Prototype on synthetic data.** Not connected to any Razorpay system, and not
 > tax advice. Every dataset in this repo is generated.
 
-**Current state: Phase 3 complete.** The deterministic engine reconciles at
-**99.88% macro-F1**, scores every case for recovery eligibility and priority, and
-persists runs through `POST /api/reconcile`. No AI and no UI yet — see
+**Current state: Phase 4 complete.** The deterministic engine reconciles at
+**99.88% macro-F1** and scores every case; the AI Investigator explains one case
+at a time behind deterministic guardrails. No UI yet — see
 [Build phases](#build-phases).
 
 ---
@@ -75,8 +75,8 @@ src/
 │   ├── score/           Eligibility, estimated recovery probability, priority
 │   └── state-machine/   Case lifecycle and transition guard
 ├── agents/              The only place an LLM is ever called.
-│   ├── gateway/         Zod validation, retries, audit, fallback cache (Phase 4)
-│   ├── investigator/    Tool-using root-cause investigation           (Phase 4)
+│   ├── gateway/         The only file that names an LLM SDK. Modes: live/cached/off
+│   ├── investigator/    Evidence bundle, output schema, guardrails
 │   ├── communicator/    Template-grounded drafting + fact fence       (Phase 5)
 │   └── triage/          Deductor reply classification                 (Phase 7)
 ├── data/                Synthetic dataset. Deterministic, seeded, never Math.random().
@@ -146,8 +146,8 @@ request time.
 | 1 | Domain types, state machine, deterministic data generator | **done** |
 | 2 | Normalisation, L1–L4 reconciliation engine, accuracy harness | **done** |
 | 3 | Recovery probability, five-factor priority score, case persistence | **done** |
-| 4 | AI gateway and tool-using Investigator | next |
-| 5 | Communication templates, drafting, fact fence, approval gate | |
+| 4 | AI gateway and Investigator agent | **done** |
+| 5 | Communication templates, drafting, fact fence, approval gate | next |
 | 6 | Operator UI: dashboard, workspace, queue, case detail | |
 | 7 | Reply triage, revised 26AS ingest, recovery verification | |
 
@@ -172,6 +172,38 @@ different date, an incoherent excess, and identity with no transaction evidence.
 Where the best two candidates fall inside a 0.10 margin the engine returns
 `UNRESOLVED` rather than guess. Thresholds and their reasoning live in
 [`src/core/match/config.ts`](./src/core/match/config.ts).
+
+## AI Investigator
+
+One case, one compacted evidence bundle (~1.6–2.6 KB), one structured call, then
+deterministic guardrails. No tool loop, no chain-of-thought, at most one retry
+and only for malformed output.
+
+```bash
+curl -X POST localhost:3000/api/cases/<caseId>/investigate
+```
+
+The boundary is the point:
+
+| | Owns |
+|---|---|
+| Deterministic engine | every financial fact — amounts, identifiers, dates, match status, confidence |
+| Investigator | interpretation: what happened, which evidence supports it, what to do next |
+| Guardrails | reject anything the evidence does not support |
+| Human | approval before any consequential action |
+
+The output schema has **no monetary field at all**, so the model is never asked
+for an amount and cannot invent one. Eight guardrails run after the call: a fact
+fence over every number, PAN, TAN and date in the narrative; rejection if the
+agent overrules the engine's classification; and a hard block on a deductor-facing
+action or contact recommendation for a case that is not on the recovery track. A
+failure returns `REVIEW_REQUIRED` with a reason and parks the case in
+`MANUAL_REVIEW` — it is never reported as a success.
+
+`AI_MODE` selects the gateway: `live` calls Anthropic, `cached` replays
+`fixtures/ai-cache.json` so the demo survives a dead network, `off` refuses so
+callers fall back deterministically. Tests use a `FakeGateway` and never touch a
+live API.
 
 ## Recovery scoring
 

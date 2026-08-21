@@ -185,15 +185,58 @@ model MismatchCase {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  events   CaseEvent[]
-  comms    Communication[]
-  aiCalls  AiCall[]
+  events        CaseEvent[]
+  comms         Communication[]
+  aiCalls       AiCall[]
+  investigations Investigation[]
 
   @@index([status])
   @@index([priorityScore])
   @@index([runId])
   @@index([deductorId])
   @@index([recoveryTrack, priorityScore])
+}
+
+/// One AI investigation of one case. The deterministic facts stay on
+/// MismatchCase; this row holds only the agent's interpretation of them.
+model Investigation {
+  id     String       @id @default(cuid())
+  caseId String
+  case   MismatchCase @relation(fields: [caseId], references: [id])
+
+  /// Provider and model that produced it, so an old row stays interpretable.
+  provider String
+  model    String
+  /// Prompt and output-schema versions.
+  promptVersion String
+  schemaVersion String
+
+  /// COMPLETED | REVIEW_REQUIRED
+  status String
+  /// OK, or the guardrail code that rejected the output.
+  validationCode   String
+  validationReason String
+  /// Non-blocking guardrail observations, JSON array.
+  validationNotes  String?
+
+  /// The structured result. Absent when validation rejected the output.
+  resultJson String?
+  /// The agent's own confidence in its finding, 0..1.
+  confidence Float?
+  rootCause         String?
+  recommendedAction String?
+
+  /// LIVE | CACHE | FALLBACK
+  source    String
+  attempts  Int
+  latencyMs Int
+  tokensIn  Int @default(0)
+  tokensOut Int @default(0)
+
+  createdAt DateTime @default(now())
+
+  @@index([caseId, createdAt])
+  @@index([status])
 }
 
 /// An outbound communication to a deductor. AI drafts it; a human approves it.

@@ -4,6 +4,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "node",
+    setupFiles: ["./vitest.setup.mts"],
     /**
      * SQLite allows a single writer. The persistence and API suites both write to
      * the same database file, and running test files in parallel workers makes

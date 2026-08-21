@@ -14,7 +14,12 @@ import type { Quarter, Section } from "@/core/domain";
 import type { DefectKind } from "@/data/defects";
 
 export interface HeroCaseSpec {
-  /** Stable short key used in the demo script. */
+  /**
+   * Stable short key used in the demo script and in tests. Deliberately NOT part
+   * of any generated row: transaction references and invoice numbers must look
+   * like ordinary business data, because they travel to the investigator and,
+   * later, to a deductor.
+   */
   key: string;
   deductorId: string;
   ledgerId: string;
@@ -63,8 +68,8 @@ export const HERO_CASES: readonly HeroCaseSpec[] = [
     key: "H1",
     deductorId: "det_hero_01",
     ledgerId: "led_hero_01",
-    txnRef: "TXN-HERO-0001",
-    invoiceNo: "NEX/24-25/H001",
+    txnRef: "TXN-202425-900001",
+    invoiceNo: "NEX/2024-25/90001",
     deductorName: "Meridian Retail Solutions Pvt Ltd",
     tanCity: "MUM",
     sector: "Retail",
@@ -85,8 +90,8 @@ export const HERO_CASES: readonly HeroCaseSpec[] = [
     key: "H2",
     deductorId: "det_hero_02",
     ledgerId: "led_hero_02",
-    txnRef: "TXN-HERO-0002",
-    invoiceNo: "NEX/24-25/H002",
+    txnRef: "TXN-202425-900002",
+    invoiceNo: "NEX/2024-25/90002",
     deductorName: "Auric Infra Projects Pvt Ltd",
     tanCity: "DEL",
     sector: "Infrastructure",
@@ -106,8 +111,8 @@ export const HERO_CASES: readonly HeroCaseSpec[] = [
     key: "H3",
     deductorId: "det_hero_03",
     ledgerId: "led_hero_03",
-    txnRef: "TXN-HERO-0003",
-    invoiceNo: "NEX/24-25/H003",
+    txnRef: "TXN-202425-900003",
+    invoiceNo: "NEX/2024-25/90003",
     deductorName: "Cobalt Media Networks Pvt Ltd",
     tanCity: "BLR",
     sector: "Media",
@@ -128,8 +133,8 @@ export const HERO_CASES: readonly HeroCaseSpec[] = [
     key: "H4",
     deductorId: "det_hero_04",
     ledgerId: "led_hero_04",
-    txnRef: "TXN-HERO-0004",
-    invoiceNo: "NEX/24-25/H004",
+    txnRef: "TXN-202425-900004",
+    invoiceNo: "NEX/2024-25/90004",
     deductorName: "Sundara Logistics Ltd",
     tanCity: "CHE",
     sector: "Transport & Logistics",
@@ -149,8 +154,8 @@ export const HERO_CASES: readonly HeroCaseSpec[] = [
     key: "H5",
     deductorId: "det_hero_05",
     ledgerId: "led_hero_05",
-    txnRef: "TXN-HERO-0005",
-    invoiceNo: "NEX/24-25/H005",
+    txnRef: "TXN-202425-900005",
+    invoiceNo: "NEX/2024-25/90005",
     deductorName: "Vantara Distribution Pvt Ltd",
     tanCity: "HYD",
     sector: "Wholesale & Distribution",
