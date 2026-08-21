@@ -22,6 +22,7 @@ const ENGINE_DIRS = [
   "src/core/match",
   "src/core/classify",
   "src/core/reconcile",
+  "src/core/verify",
   "src/core/state-machine",
   "src/core/domain",
 ];

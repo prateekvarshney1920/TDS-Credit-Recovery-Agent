@@ -220,6 +220,11 @@ export const CASE_EVENT_TYPES = [
   "RECOVERED",
   /** A human declined a drafted communication. Added in Phase 5. */
   "REJECTED",
+  /** Phase 6, the closed recovery loop. */
+  "CORRECTION_EXPECTED",
+  "VERIFICATION_STARTED",
+  "VERIFICATION_COMPLETED",
+  "VERIFICATION_FAILED",
 ] as const;
 export type CaseEventType = (typeof CASE_EVENT_TYPES)[number];
 
@@ -241,6 +246,33 @@ export const COMMUNICATION_STATUSES = [
   "REVIEW_REQUIRED",
 ] as const;
 export type CommunicationStatus = (typeof COMMUNICATION_STATUSES)[number];
+
+/**
+ * The verdict of one re-reconciliation against a revised tax statement.
+ *
+ * VERIFIED_RECOVERED is the only one that permits RECOVERED, and it is derived
+ * from the reconciliation engine's own MATCHED outcome — never asserted.
+ */
+export const VERIFICATION_STATUSES = [
+  "VERIFIED_RECOVERED",
+  "PARTIALLY_RESOLVED",
+  "NOT_RESOLVED",
+  "NOT_APPLICABLE",
+] as const;
+export type VerificationStatus = (typeof VERIFICATION_STATUSES)[number];
+export const isVerificationStatus = (v: string): v is VerificationStatus =>
+  isMemberOf(VERIFICATION_STATUSES, v);
+
+/**
+ * A simulated deductor reply. The simulation moves the case through the workflow
+ * and moves no money: only verification can do that.
+ */
+export const DEDUCTOR_RESPONSE_TYPES = [
+  "CORRECTION_FILED",
+  "NO_RESPONSE",
+  "DISPUTED",
+] as const;
+export type DeductorResponseType = (typeof DEDUCTOR_RESPONSE_TYPES)[number];
 
 export const AI_AGENTS = ["INVESTIGATOR", "COMMUNICATOR", "TRIAGE"] as const;
 export type AiAgent = (typeof AI_AGENTS)[number];

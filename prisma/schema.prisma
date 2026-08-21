@@ -189,6 +189,7 @@ model MismatchCase {
   comms         Communication[]
   aiCalls       AiCall[]
   investigations Investigation[]
+  verifications Verification[]
 
   @@index([status])
   @@index([priorityScore])
@@ -289,6 +290,63 @@ model Communication {
 }
 
 /// Append-only case timeline and audit trail.
+/// One re-reconciliation of a case against a revised tax statement.
+///
+/// This is the evidence behind RECOVERED. The status is produced by
+/// src/core/verify from the reconciliation engine's own verdict — it is never
+/// set from a case id, a statement version, or a deductor's promise.
+model Verification {
+  id     String       @id @default(cuid())
+  caseId String
+  case   MismatchCase @relation(fields: [caseId], references: [id])
+
+  /// Content-hash id of the re-reconciliation run. Same inputs, same id, which
+  /// is what makes repeat verification idempotent without a job queue.
+  verificationRunId String
+  /// The 26AS statement version verified against. 2 = revised.
+  statementVersion  Int
+
+  /// VERIFIED_RECOVERED | PARTIALLY_RESOLVED | NOT_RESOLVED | NOT_APPLICABLE
+  status String
+  /// The deterministic criterion that decided it, see src/core/verify.
+  code   String
+  reason String
+
+  /// Before: the original deterministic verdict for this claim.
+  previousStatus           String
+  previousMismatchType     String
+  previousRootCause        String?
+  expectedPaise            BigInt
+  previousCreditedPaise    BigInt
+  previousRecoverablePaise BigInt
+
+  /// After: the same engine's verdict over the revised statement.
+  newOutcome            String
+  newMatchedCreditId    String?
+  newMatchLevel         String?
+  newConfidence         Float
+  newCreditedPaise      BigInt
+  newDuplicateCount     Int    @default(0)
+
+  /// Derived, never asserted. Zero unless status is VERIFIED_RECOVERED.
+  verifiedRecoveredPaise BigInt @default(0)
+  newlyClaimablePaise    BigInt @default(0)
+  remainingPaise         BigInt @default(0)
+
+  /// Which of the eight criteria were met, as JSON.
+  criteriaJson    String
+  evidenceSummary String
+
+  /// Always SYSTEM. Recovery is not a human or AI assertion.
+  actor      String   @default("SYSTEM")
+  verifiedAt DateTime @default(now())
+
+  /// One verdict per case per re-reconciliation run.
+  @@unique([caseId, verificationRunId])
+  @@index([caseId])
+  @@index([status])
+}
+
 model CaseEvent {
   id     String       @id @default(cuid())
   caseId String

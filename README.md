@@ -10,10 +10,12 @@ Implementation plan and scope freeze: [`PLAN.md`](./PLAN.md).
 > **Prototype on synthetic data.** Not connected to any Razorpay system, and not
 > tax advice. Every dataset in this repo is generated.
 
-**Current state: Phase 5 complete.** The deterministic engine reconciles at
-**99.88% macro-F1** and scores every case; the AI Investigator explains one case
-at a time; the Communication Agent drafts the deductor request, and only a named
-human can send it. No UI yet — see [Build phases](#build-phases).
+**Current state: Phase 6 complete — the recovery loop closes.** The deterministic
+engine reconciles at **99.88% macro-F1** and scores every case; the AI
+Investigator explains one case at a time; the Communication Agent drafts the
+deductor request and only a named human can send it; and a case reaches
+`RECOVERED` only when the same engine, re-run over a revised 26AS, proves it. No
+UI yet — see [Build phases](#build-phases).
 
 ---
 
@@ -148,8 +150,62 @@ request time.
 | 3 | Recovery probability, five-factor priority score, case persistence | **done** |
 | 4 | AI gateway and Investigator agent | **done** |
 | 5 | Communication drafting, guardrails, human approval gate | **done** |
-| 6 | Operator UI: dashboard, workspace, queue, case detail | next |
-| 7 | Reply triage, revised 26AS ingest, recovery verification | |
+| 6 | Revised 26AS ingest, re-reconciliation, verified recovery | **done** |
+| 7 | Operator UI: dashboard, workspace, queue, case detail | next |
+
+## Closed-loop recovery verification
+
+The rule the whole phase exists to enforce:
+
+> **`RECOVERED` is derived from re-reconciliation, never asserted.**
+
+No code path reaches `RECOVERED` from a case id, a statement version, a
+deductor's promise, or an AI confidence. Verification re-runs the **same Phase 2
+engine** over the revised statement and takes the engine's own verdict.
+
+```bash
+curl -X POST localhost:3000/api/cases/<caseId>/simulate-response   -H 'content-type: application/json' -d '{"responseType":"CORRECTION_FILED"}'
+curl -X POST localhost:3000/api/cases/<caseId>/verify   -H 'content-type: application/json' -d '{"statementVersion":2}'
+curl localhost:3000/api/cases/<caseId>/verification
+```
+
+`CORRECTION_FILED` moves the case to `CORRECTION_EXPECTED` and touches no
+financial column — a promise to file is not a filing. Only `/verify` can prove
+recovery, and it does so through eight criteria:
+
+| | Criterion |
+|---|---|
+| 1 | the case was in a deductor correction workflow |
+| 2 | revised tax-credit data exists |
+| 3 | the Phase 2 reconciliation engine re-ran over it |
+| 4 | the original mismatch is no longer present (engine says `MATCHED`) |
+| 5 | the expected credit is attributable to our PAN |
+| 6 | the full expected amount is reconciled |
+| 7 | no contradictory duplicate exists for the claim |
+| 8 | SYSTEM performs the transition from `VERIFICATION_PENDING` |
+
+All eight, or no recovery. A shortfall or a new duplicate yields
+`PARTIALLY_RESOLVED` / `NOT_RESOLVED` with the failing criterion named, and the
+case stays in `VERIFICATION_PENDING` so a later statement can be verified.
+
+**The recovered amount is derived, not looked up.** It is
+`claimable(revised) − claimable(original)`, where a credit counts as claimable
+only when the engine matched it: for a wrong-PAN case nothing was claimable and
+all of it now is; for a short-amount case only the shortfall is recovered. The
+API reports the identified gap and the verified recovery as separate figures, and
+never calls the former "recovered".
+
+The revised statement is the Phase 1 fixture, ingested on demand. The **merge
+rule** is the one fixed when it was generated: for a given quarter, the highest
+version present is authoritative — so a revised Q3 reconciles against the
+original Q1, Q2 and Q4, exactly as a re-downloaded Form 26AS would.
+
+Verification is **idempotent**: the re-reconciliation has a content-hash identity,
+so repeating it returns the existing record without a second set of events, a
+second transition, or a second rupee.
+
+No AI is involved in this decision, and no external service: synthetic data,
+local SQLite, the same engine.
 
 ## Reconciliation engine
 
