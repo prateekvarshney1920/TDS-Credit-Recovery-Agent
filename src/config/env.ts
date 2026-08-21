@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import { z } from "zod";
 
 /**
@@ -16,8 +17,8 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
 
   /**
-   * Anthropic credentials. Optional in Phase 0–3: no AI code exists yet, and the
-   * app must still boot for anyone who clones the repo without a key.
+   * Anthropic credentials. Optional so the app still boots for anyone who clones
+   * the repo without a key; the AI layer degrades to cached or off instead.
    */
   ANTHROPIC_API_KEY: z.string().optional().default(""),
 
@@ -31,7 +32,37 @@ const envSchema = z.object({
 
 export type Env = z.infer<typeof envSchema>;
 
+/**
+ * Loads .env into process.env for entry points that do not do it themselves.
+ *
+ * Next.js populates these variables in the app runtime, so this is a no-op there.
+ * Standalone scripts and test runners do not, and until now they only worked by
+ * accident of import order — whichever module happened to pull in Prisma first
+ * loaded .env as a side effect, so a script whose first import reached this file
+ * failed to start. Doing it explicitly removes that fragility for every entry
+ * point at once. Variables already in the environment always win, so a real
+ * deployment is never overridden by a stray file.
+ */
+function hydrateFromDotEnv(): void {
+  if (!existsSync(".env")) return;
+
+  for (const line of readFileSync(".env", "utf8").split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (trimmed.length === 0 || trimmed.startsWith("#")) continue;
+
+    const separator = trimmed.indexOf("=");
+    if (separator < 0) continue;
+
+    const key = trimmed.slice(0, separator).trim();
+    if (process.env[key] !== undefined) continue;
+
+    const value = trimmed.slice(separator + 1).trim();
+    process.env[key] = value.replace(/^["']|["']$/g, "");
+  }
+}
+
 function loadEnv(): Env {
+  hydrateFromDotEnv();
   const parsed = envSchema.safeParse(process.env);
 
   if (!parsed.success) {
