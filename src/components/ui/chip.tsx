@@ -15,7 +15,7 @@ export function Chip({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap",
+        "inline-flex items-center gap-1 rounded border px-1.5 py-[1px] text-[10.5px] font-medium whitespace-nowrap",
         TONE_CHIP[tone],
         className,
       )}

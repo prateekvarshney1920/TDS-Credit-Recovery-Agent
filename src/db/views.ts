@@ -203,7 +203,7 @@ export async function dashboardData(): Promise<DashboardData | null> {
     amountByCause.set(key, (amountByCause.get(key) ?? 0n) + row.recoverablePaise);
   }
 
-  const top = await caseQueue({ limit: 6, sort: "priority" });
+  const top = await caseQueue({ limit: 6, sort: "priority", openOnly: true });
 
   const rootCauses = rootCauseGroups
     .map((g) => {
@@ -298,6 +298,12 @@ export interface QueueFilters {
   sort?: "priority" | "amount" | "probability" | "age";
   page?: number;
   limit?: number;
+  /**
+   * Restrict to cases still being worked. Used by the dashboard's opportunities
+   * panel: a recovered or written-off case is no longer an opportunity, so
+   * ranking one at the top of that list would misrepresent it.
+   */
+  openOnly?: boolean;
 }
 
 export interface QueueResult {
@@ -374,6 +380,7 @@ export async function caseQueue(filters: QueueFilters = {}): Promise<QueueResult
 
   const where: Prisma.MismatchCaseWhereInput = { runId: run.id };
   if (filters.status) where.status = filters.status;
+  else if (filters.openOnly) where.status = { in: OPEN_STATUSES };
   if (filters.rootCause) where.rootCause = filters.rootCause;
   if (filters.track) where.recoveryTrack = filters.track;
 

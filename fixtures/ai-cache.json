@@ -1,10 +1,10 @@
 {
   "_readme": "Deterministic fixtures for AI_MODE=cached. NOT recorded model output. Written by `npm run ai:cache` from each case's own persisted evidence. Keys are sha256(schemaName, system, user).slice(0,32) — see src/agents/gateway.",
-  "6b551f5982c6167a31f338df2547c168": {
+  "f182b392a7dd648fedbe95f40828f28b": {
     "finding": {
       "rootCause": "DEDUCTOR_WRONG_PAN",
       "confidence": 0.92,
-      "whatHappened": "The deterministic comparison reconciles this claim on every field except deductee pan, where deductee PAN differs in 1 character. That is what a pan mismatch looks like in Form 26AS.",
+      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
       "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
     },
     "evidence": [
@@ -14,8 +14,8 @@
         "importance": "HIGH"
       },
       {
-        "field": "pan",
-        "observation": "Supporting the same explanation: deductee PAN differs in 1 character.",
+        "field": "name",
+        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
         "importance": "MEDIUM"
       }
     ],
@@ -1389,73 +1389,5 @@
     ],
     "tone": "PROFESSIONAL",
     "requiresHumanApproval": true
-  },
-  "f182b392a7dd648fedbe95f40828f28b": {
-    "finding": {
-      "rootCause": "DEDUCTOR_WRONG_PAN",
-      "confidence": 0.92,
-      "whatHappened": "The deterministic comparison reconciles this claim on every field except deductee pan, where deductee PAN differs in 1 character. That is what a pan mismatch looks like in Form 26AS.",
-      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
-    },
-    "evidence": [
-      {
-        "field": "pan",
-        "observation": "The field comparison records that deductee PAN differs in 1 character.",
-        "importance": "HIGH"
-      },
-      {
-        "field": "pan",
-        "observation": "Supporting the same explanation: deductee PAN differs in 1 character.",
-        "importance": "MEDIUM"
-      }
-    ],
-    "recovery": {
-      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
-      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
-      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
-      "estimatedEffort": "LOW"
-    },
-    "communication": {
-      "shouldContactDeductor": true,
-      "reason": "The party who filed the statement is the only one who can amend it."
-    },
-    "uncertainty": {
-      "hasMaterialUncertainty": false,
-      "reason": ""
-    }
-  },
-  "2a4c2b97d8d8f71e15882ad09702fef7": {
-    "finding": {
-      "rootCause": "DEDUCTOR_WRONG_PAN",
-      "confidence": 0.92,
-      "whatHappened": "The deterministic comparison reconciles this claim on every field except Deductee PAN, where deductee PAN differs in 1 character. That is the signature of a PAN mismatch in Form 26AS.",
-      "whyItMatters": "Until the reported entry agrees with our ledger row, the credit cannot be set off against our tax liability, so the tax already deducted stays unusable to us."
-    },
-    "evidence": [
-      {
-        "field": "pan",
-        "observation": "The field comparison records that deductee PAN differs in 1 character.",
-        "importance": "HIGH"
-      },
-      {
-        "field": "name",
-        "observation": "Supporting the same explanation: deductor name similarity 1.00 after normalisation.",
-        "importance": "MEDIUM"
-      }
-    ],
-    "recovery": {
-      "recommendedAction": "FILE_CORRECTION_STATEMENT_PAN",
-      "reason": "This is the remedy that addresses the specific disagreement the evidence records, rather than a general re-filing.",
-      "expectedOutcome": "Once corrected, the reported entry reconciles to our ledger row and the credit becomes claimable.",
-      "estimatedEffort": "LOW"
-    },
-    "communication": {
-      "shouldContactDeductor": true,
-      "reason": "The party who filed the statement is the only one who can amend it."
-    },
-    "uncertainty": {
-      "hasMaterialUncertainty": false,
-      "reason": ""
-    }
   }
 }

@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { Chip } from "@/components/ui/chip";
 import { PanelState } from "@/components/ui/panel";
 import { cn } from "@/lib/utils";
@@ -8,8 +9,9 @@ import { eventLabel, eventTone, TONE_DOT } from "@/lib/labels";
  * The case trail.
  *
  * Every recorded event, oldest first, with the actor on each line — because the
- * point of this product is that a human approved the contact and the SYSTEM
- * derived the recovery, and the trail is where that is provable.
+ * point of this product is that a *human* approved the contact and the SYSTEM
+ * derived the recovery, and the trail is where that becomes provable. The most
+ * recent event is highlighted as the current position in the workflow.
  */
 export function Timeline({ events }: { events: CaseDetail["events"] }) {
   if (events.length === 0) {
@@ -22,36 +24,55 @@ export function Timeline({ events }: { events: CaseDetail["events"] }) {
   }
 
   return (
-    <ol className="px-4 py-3">
+    <ol className="px-4 py-3.5">
       {events.map((event, index) => {
         const tone = eventTone(event.type);
         const last = index === events.length - 1;
+        const current = last;
 
         return (
-          <li key={event.id} className="relative flex gap-3 pb-3 last:pb-0">
-            {/* The rail. Drawn per-item so the last item does not trail off. */}
+          <li key={event.id} className="relative flex gap-3 pb-3.5 last:pb-0">
+            {/* The rail, drawn per item so the final entry does not trail off. */}
             {!last ? (
               <span
-                className="absolute top-3.5 left-[3px] h-full w-px bg-border"
+                className="absolute top-4 left-[7px] h-full w-px bg-border"
                 aria-hidden
               />
             ) : null}
+
             <span
               className={cn(
-                "relative z-10 mt-1.5 size-[7px] shrink-0 rounded-full ring-2 ring-card",
-                TONE_DOT[tone],
+                "relative z-10 mt-0.5 flex size-[15px] shrink-0 items-center justify-center rounded-full",
+                current
+                  ? "bg-brand ring-4 ring-brand-subtle"
+                  : "bg-surface ring-1 ring-border",
               )}
               aria-hidden
-            />
+            >
+              {current ? (
+                <span className="size-1.5 rounded-full bg-brand-foreground" />
+              ) : tone === "success" ? (
+                <Check className="size-2.5 text-success" strokeWidth={3} />
+              ) : (
+                <span className={cn("size-1.5 rounded-full", TONE_DOT[tone])} />
+              )}
+            </span>
+
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline gap-2">
-                <span className="text-[12.5px] font-medium">
+                <span
+                  className={cn(
+                    "text-[12.5px]",
+                    current ? "font-semibold" : "font-medium text-foreground/80",
+                  )}
+                >
                   {eventLabel(event.type)}
                 </span>
                 <Chip tone={event.actor === "HUMAN" ? "info" : "neutral"}>
                   {event.actor}
                 </Chip>
-                <span className="ml-auto font-mono text-[11px] text-muted-foreground">
+                {current ? <Chip tone="info">Current</Chip> : null}
+                <span className="ml-auto font-mono text-[11px] text-muted-foreground tabular-nums">
                   {event.ts.replace("T", " ").slice(0, 16)}
                 </span>
               </div>

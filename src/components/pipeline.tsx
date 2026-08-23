@@ -2,63 +2,76 @@ import Link from "next/link";
 import { Amount } from "@/components/metric";
 import { cn } from "@/lib/utils";
 import type { DashboardData } from "@/db/views";
-import { TONE_DOT, statusMeta } from "@/lib/labels";
+import { TONE_BAR, TONE_DOT, statusMeta } from "@/lib/labels";
 
 /**
- * The recovery pipeline.
+ * The recovery pipeline, as a horizontal process panel.
  *
- * A funnel, not a chart: each stage is a link into the queue filtered to it, so
- * the overview is also the way in. Stages with no cases stay visible and greyed —
- * an operator needs to see that nothing is waiting on approval, not guess.
+ * Each stage is a link into the queue filtered to it, so the overview is also
+ * the way in. Stages with no cases stay visible and muted — an operator needs to
+ * *see* that nothing is waiting on approval, not infer it from an absence.
  */
 export function Pipeline({ stages }: { stages: DashboardData["pipeline"] }) {
   const peak = Math.max(1, ...stages.map((s) => s.count));
 
   return (
-    <ol className="divide-y">
-      {stages.map((stage) => {
-        const meta = statusMeta(stage.status);
-        const empty = stage.count === 0;
-        const width = Math.round((stage.count / peak) * 100);
+    <div className="overflow-x-auto [contain:paint]">
+      <ol className="flex min-w-[840px] divide-x divide-border">
+        {stages.map((stage) => {
+          const meta = statusMeta(stage.status);
+          const empty = stage.count === 0;
+          const height = Math.max(4, Math.round((stage.count / peak) * 100));
 
-        return (
-          <li key={stage.status}>
-            <Link
-              href={`/cases?status=${stage.status}`}
-              className={cn(
-                "group grid grid-cols-[1fr_auto_auto] items-center gap-4 px-4 py-2 transition-colors hover:bg-muted/50",
-                empty && "opacity-55",
-              )}
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
+          return (
+            <li key={stage.status} className="min-w-0 flex-1">
+              <Link
+                href={`/cases?status=${stage.status}`}
+                className={cn(
+                  "group flex h-full flex-col gap-2 px-3 py-3 transition-colors",
+                  "focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none focus-visible:ring-inset",
+                  empty ? "opacity-60 hover:opacity-100" : "",
+                  "hover:bg-surface-sunken",
+                )}
+              >
+                <div className="flex items-center gap-1.5">
                   <span
                     className={cn("size-1.5 shrink-0 rounded-full", TONE_DOT[meta.tone])}
                     aria-hidden
                   />
-                  <span className="truncate text-[12.5px] font-medium">{meta.label}</span>
+                  <span className="truncate text-[11px] font-medium text-muted-foreground">
+                    {meta.label}
+                  </span>
                 </div>
-                {/* The bar is scale, not colour: one neutral fill, one accent for recovered. */}
-                <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-muted">
-                  <div
-                    className={cn(
-                      "h-full rounded-full",
-                      stage.status === "RECOVERED" ? "bg-emerald-600" : "bg-brand/60",
-                    )}
-                    style={{ width: `${width}%` }}
-                  />
+
+                <div className="flex items-end justify-between gap-2">
+                  <span className="text-[19px] leading-none font-semibold tabular-nums">
+                    {stage.count.toLocaleString("en-IN")}
+                  </span>
+                  {/* A short column, so relative volume is visible at a glance. */}
+                  <span
+                    className="flex h-7 w-1.5 items-end overflow-hidden rounded-full bg-secondary"
+                    aria-hidden
+                  >
+                    <span
+                      className={cn(
+                        "w-full rounded-full",
+                        stage.status === "RECOVERED"
+                          ? TONE_BAR.success
+                          : TONE_BAR.info,
+                      )}
+                      style={{ height: `${height}%` }}
+                    />
+                  </span>
                 </div>
-              </div>
-              <span className="w-14 text-right text-[13px] font-semibold tabular-nums">
-                {stage.count.toLocaleString("en-IN")}
-              </span>
-              <span className="w-24 text-right text-[12px] text-muted-foreground">
-                <Amount value={stage.amount} compact dashIfZero />
-              </span>
-            </Link>
-          </li>
-        );
-      })}
-    </ol>
+
+                <div className="text-[11px] text-muted-foreground tabular-nums">
+                  <Amount value={stage.amount} compact dashIfZero />
+                </div>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }

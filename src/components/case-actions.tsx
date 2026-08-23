@@ -72,6 +72,7 @@ export function ActionButton({
   variant = "default",
   size = "default",
   disabled = false,
+  className,
   onDone,
 }: {
   label: string;
@@ -81,6 +82,7 @@ export function ActionButton({
   variant?: "default" | "outline" | "destructive" | "secondary" | "ghost";
   size?: "default" | "sm";
   disabled?: boolean;
+  className?: string;
   onDone?: (result: ActionResult) => void;
 }) {
   const router = useRouter();
@@ -108,7 +110,13 @@ export function ActionButton({
         {asking ? (
           <>
             <span className="text-[12px] text-muted-foreground">{confirm}</span>
-            <Button size={size} variant={variant} onClick={run} disabled={busy}>
+            <Button
+              size={size}
+              variant={variant}
+              className={className}
+              onClick={run}
+              disabled={busy}
+            >
               Confirm
             </Button>
             <Button size={size} variant="ghost" onClick={() => setAsking(false)}>
@@ -119,6 +127,7 @@ export function ActionButton({
           <Button
             size={size}
             variant={variant}
+            className={className}
             disabled={disabled || busy}
             onClick={() => (confirm ? setAsking(true) : run())}
           >
@@ -196,7 +205,7 @@ export function CommunicationActions({
   }
 
   return (
-    <div className="flex flex-col gap-3 border-t bg-muted/30 px-4 py-3">
+    <div className="flex flex-col gap-3 border-t border-border bg-surface-sunken px-4 py-3">
       <div className="flex flex-wrap items-center gap-2">
         {canApprove ? (
           <ActionButton
@@ -204,6 +213,7 @@ export function CommunicationActions({
             url={`/api/cases/${caseId}/communications/${communicationId}/approve`}
             body={{ approvedBy: approver }}
             confirm="This marks the case as contacted. Delivery is simulated — no email is sent."
+            className="bg-brand text-brand-foreground hover:bg-brand/90"
           />
         ) : null}
 
@@ -225,7 +235,7 @@ export function CommunicationActions({
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             placeholder="e.g. tone needs softening before this goes out"
-            className="w-full max-w-xl rounded border bg-background px-2 py-1.5 text-[12.5px] outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
+            className="w-full max-w-xl rounded border border-input bg-surface px-2 py-1.5 text-[12.5px] outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
           />
           <div className="flex items-center gap-2">
             <Button variant="destructive" onClick={reject} disabled={busy}>

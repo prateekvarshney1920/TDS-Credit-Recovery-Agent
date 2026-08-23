@@ -321,30 +321,40 @@ export function humanise(value: string): string {
   return lower.charAt(0).toUpperCase() + lower.slice(1);
 }
 
-/** Tailwind classes per tone, for chips. One place, so status colour is consistent. */
+/**
+ * Tone → classes, in one place so status colour stays consistent and never
+ * becomes decoration. Every tone also carries a non-colour cue at the call site
+ * (a label, a dot, or an icon), so colour is never the only signal.
+ */
 export const TONE_CHIP: Record<Tone, string> = {
-  neutral: "border-border bg-muted text-muted-foreground",
-  info: "border-brand/25 bg-brand/10 text-brand",
-  warning:
-    "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400",
-  attention:
-    "border-destructive/30 bg-destructive/10 text-destructive",
-  success:
-    "border-emerald-600/30 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400",
+  neutral: "border-border bg-surface-sunken text-muted-foreground",
+  info: "border-brand-border bg-brand-subtle text-brand",
+  warning: "border-warning-border bg-warning-subtle text-warning",
+  attention: "border-danger-border bg-danger-subtle text-danger",
+  success: "border-success-border bg-success-subtle text-success",
 };
 
 export const TONE_TEXT: Record<Tone, string> = {
   neutral: "text-muted-foreground",
   info: "text-brand",
-  warning: "text-amber-700 dark:text-amber-400",
-  attention: "text-destructive",
-  success: "text-emerald-700 dark:text-emerald-400",
+  warning: "text-warning",
+  attention: "text-danger",
+  success: "text-success",
 };
 
 export const TONE_DOT: Record<Tone, string> = {
   neutral: "bg-muted-foreground/40",
   info: "bg-brand",
-  warning: "bg-amber-500",
-  attention: "bg-destructive",
-  success: "bg-emerald-600",
+  warning: "bg-warning",
+  attention: "bg-danger",
+  success: "bg-success",
+};
+
+/** Bar fills for the pipeline and the root-cause breakdown. */
+export const TONE_BAR: Record<Tone, string> = {
+  neutral: "bg-muted-foreground/25",
+  info: "bg-brand/55",
+  warning: "bg-warning/55",
+  attention: "bg-danger/45",
+  success: "bg-success",
 };

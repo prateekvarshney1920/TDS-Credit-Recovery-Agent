@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ChevronRight, Info } from "lucide-react";
 import { ActionButton } from "@/components/case-actions";
 import { CommunicationPanel } from "@/components/communication-panel";
 import {
@@ -8,11 +8,11 @@ import {
   RecoveryIntelligence,
 } from "@/components/evidence-comparison";
 import { InvestigationPanel } from "@/components/investigation-panel";
-import { Amount } from "@/components/metric";
+import { Amount, MiniMetric } from "@/components/metric";
 import { Timeline } from "@/components/timeline";
 import { VerificationPanel } from "@/components/verification-panel";
 import { Chip } from "@/components/ui/chip";
-import { Panel, PanelHeader } from "@/components/ui/panel";
+import { Eyebrow, Field, Panel, PanelHeader } from "@/components/ui/panel";
 import { APP } from "@/config/app";
 import { caseDetail, type CaseDetail } from "@/db/views";
 import {
@@ -23,6 +23,7 @@ import {
   statusMeta,
   trackLabel,
 } from "@/lib/labels";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -63,9 +64,6 @@ export default async function CasePage({
   const band = priorityBand(detail.scoring.priorityScore);
   const recovered = detail.status === "RECOVERED";
   const onRecoveryTrack = detail.recoveryTrack === "DEDUCTOR_RECOVERY";
-
-  // Which single step comes next. Derived from the persisted status only — the UI
-  // proposes the action, the backend decides whether it is permitted.
   const nextStep = nextStepFor(detail.status, onRecoveryTrack);
 
   const investigateAction = (
@@ -108,34 +106,29 @@ export default async function CasePage({
 
   return (
     <div className="space-y-4">
-      <Link
-        href="/cases"
-        className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft className="size-3.5" aria-hidden />
-        Recovery queue
-      </Link>
+      {/* ── Breadcrumb ───────────────────────────────────────────────────── */}
+      <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[12px]">
+        <Link
+          href="/cases"
+          className="rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+        >
+          Recovery Queue
+        </Link>
+        <ChevronRight className="size-3 text-muted-foreground/50" aria-hidden />
+        <span className="font-mono text-muted-foreground">{shortCaseRef(detail.id)}</span>
+      </nav>
 
       {/* ── Case header ──────────────────────────────────────────────────── */}
-      <header
-        className={`rounded-lg border px-5 py-4 ${
-          recovered ? "border-emerald-600/35 bg-emerald-600/[0.05]" : "bg-card"
-        }`}
+      <Panel
+        className={cn(recovered && "border-success-border bg-success-subtle/40")}
       >
-        <div className="flex flex-wrap items-start justify-between gap-6">
+        <div className="flex flex-wrap items-start justify-between gap-6 px-5 py-4">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] tracking-wide text-muted-foreground uppercase">
-                TDS recovery case
-              </span>
-              <span className="font-mono text-[11.5px] text-muted-foreground">
-                {detail.id}
-              </span>
-            </div>
-            <h1 className="mt-1 text-[22px] leading-tight font-semibold tracking-tight">
+            <Eyebrow>TDS recovery case</Eyebrow>
+            <h2 className="mt-1 text-[21px] leading-tight font-semibold tracking-tight">
               {rootCauseLabel(detail.rootCause)}
-            </h1>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
+            </h2>
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
               <Chip tone={status.tone} dot>
                 {status.label}
               </Chip>
@@ -143,45 +136,83 @@ export default async function CasePage({
                 {band.label} priority · {detail.scoring.priorityScore ?? "—"}
               </Chip>
               <Chip>{outcomeLabel(detail.mismatchType)}</Chip>
-              <Chip>{trackLabel(detail.recoveryTrack)}</Chip>
+              <Chip tone={onRecoveryTrack ? "neutral" : "info"}>
+                {trackLabel(detail.recoveryTrack)}
+              </Chip>
             </div>
-            <p className="mt-2 max-w-2xl text-[12.5px] leading-relaxed text-muted-foreground">
+            <p className="mt-2 flex items-start gap-1.5 max-w-2xl text-[12.5px] leading-relaxed text-muted-foreground">
+              <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
               {status.hint}
             </p>
           </div>
 
           <div className="text-right">
-            <div className="text-[11px] tracking-wide text-muted-foreground uppercase">
+            <Eyebrow className={recovered ? "text-success/80" : undefined}>
               {recovered ? "Verified recovered" : "Potential recovery"}
-            </div>
+            </Eyebrow>
             <div
-              className={`mt-0.5 text-[30px] leading-none font-semibold tracking-tight tabular-nums ${
-                recovered ? "text-emerald-700 dark:text-emerald-400" : ""
-              }`}
+              className={cn(
+                "mt-1 text-[30px] leading-none font-semibold tracking-tight tabular-nums",
+                recovered && "text-success",
+              )}
             >
               <Amount
-                value={recovered ? detail.amounts.recovered : detail.amounts.potentialRecovery}
+                value={
+                  recovered ? detail.amounts.recovered : detail.amounts.potentialRecovery
+                }
               />
             </div>
-            <div className="mt-1 text-[11px] text-muted-foreground">
+            <div className="mt-1.5 text-[11px] text-muted-foreground">
               {recovered
-                ? "Proven by re-reconciliation"
+                ? "Verified through deterministic re-reconciliation"
                 : detail.amounts.potentialRecovery.isZero
                   ? "Nothing unclaimable on this claim"
                   : "Identified as unclaimable — not recovered"}
             </div>
-            <div className="mt-2 text-[12px] text-muted-foreground">
-              {detail.deductor.name}
-            </div>
+            <div className="mt-2 text-[12px] font-medium">{detail.deductor.name}</div>
           </div>
+        </div>
+
+        {/* ── Summary strip ─────────────────────────────────────────────── */}
+        <div className="grid grid-cols-2 divide-x divide-y divide-border border-t border-border sm:grid-cols-3 sm:divide-y-0 lg:grid-cols-5">
+          {/* The hero figure above already states potential recovery, so the
+              strip leads with the two deterministic amounts behind it. */}
+          <MiniMetric
+            label="TDS expected"
+            value={<Amount value={detail.amounts.expected} />}
+            hint="Per our ledger"
+          />
+          <MiniMetric
+            label="TDS credited"
+            value={<Amount value={detail.amounts.credited} dashIfZero />}
+            hint="Per Form 26AS"
+          />
+          <MiniMetric
+            label="Recovery probability"
+            value={
+              detail.scoring.recoveryProbability === null
+                ? "—"
+                : `${Math.round(detail.scoring.recoveryProbability * 100)}%`
+            }
+            hint="Prototype estimate"
+          />
+          <MiniMetric
+            label="Priority score"
+            value={`${detail.scoring.priorityScore ?? "—"} / 100`}
+            hint={`${band.label} band · ${detail.ageDays} days old`}
+          />
+          <MiniMetric
+            label="Verified recovered"
+            value={<Amount value={detail.amounts.recovered} dashIfZero />}
+            hint={recovered ? "Proven by re-reconciliation" : "Not yet proven"}
+            tone={recovered ? "success" : "neutral"}
+          />
         </div>
 
         {/* One next step, with its consequence named. */}
         {nextStep ? (
-          <div className="mt-4 flex flex-wrap items-center gap-3 border-t pt-3">
-            <span className="text-[11.5px] font-medium tracking-wide text-muted-foreground uppercase">
-              Next step
-            </span>
+          <div className="flex flex-wrap items-center gap-3 border-t border-border bg-surface-sunken px-5 py-3">
+            <Eyebrow>Next step</Eyebrow>
             <span className="text-[12.5px]">{nextStep.description}</span>
             <div className="ml-auto">
               {nextStep.kind === "investigate" ? investigateAction : null}
@@ -191,7 +222,7 @@ export default async function CasePage({
               {nextStep.kind === "approve" ? (
                 <a
                   href="#communication"
-                  className="inline-flex h-8 items-center rounded-lg bg-primary px-2.5 text-[12.5px] font-medium text-primary-foreground transition-colors hover:bg-primary/85"
+                  className="inline-flex h-8 items-center rounded bg-brand px-3 text-[12.5px] font-medium text-brand-foreground transition-colors hover:bg-brand/90 focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:outline-none"
                 >
                   Review the draft
                 </a>
@@ -199,50 +230,52 @@ export default async function CasePage({
             </div>
           </div>
         ) : null}
-      </header>
+      </Panel>
 
-      {/* ── What happened + evidence ─────────────────────────────────────── */}
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <div className="space-y-4">
+      {/* ── Workspace ────────────────────────────────────────────────────── */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-4">
           <Panel>
             <PanelHeader
               title="What happened"
               description="The deterministic engine's classification. Authoritative."
             />
             <div className="px-4 py-3.5">
-              <p className="text-[13.5px] leading-relaxed">
-                {plainFinding(detail)}
-              </p>
+              <p className="text-[13.5px] leading-relaxed">{plainFinding(detail)}</p>
               {recovered ? (
-                <p className="mt-2 text-[12.5px] leading-relaxed text-emerald-700 dark:text-emerald-400">
+                <p className="mt-2 text-[12.5px] leading-relaxed text-success">
                   This has since been corrected. Re-reconciliation against the
                   revised statement proved the credit is claimable, and{" "}
                   <Amount value={detail.amounts.recovered} /> is recorded as
                   recovered.
                 </p>
               ) : null}
-              <dl className="mt-3 grid gap-x-8 gap-y-1 sm:grid-cols-2">
-                <Row label="Root cause">{rootCauseLabel(detail.rootCause)}</Row>
-                <Row label="Classified by">
-                  {detail.rootCauseSource === "RULE" ? "Deterministic rule" : detail.rootCauseSource ?? "—"}
-                </Row>
-                <Row label="Recommended remedy">{actionLabel(detail.recommendedAction)}</Row>
-                <Row label="TDS expected">
+              <dl className="mt-3 grid gap-x-8 gap-y-0 border-t border-border pt-2 sm:grid-cols-2">
+                <Field label="Root cause">{rootCauseLabel(detail.rootCause)}</Field>
+                <Field label="Classified by">
+                  {detail.rootCauseSource === "RULE"
+                    ? "Deterministic rule"
+                    : (detail.rootCauseSource ?? "—")}
+                </Field>
+                <Field label="Recommended remedy">
+                  {actionLabel(detail.recommendedAction)}
+                </Field>
+                <Field label="TDS expected">
                   <Amount value={detail.amounts.expected} />
-                </Row>
-                <Row label="TDS credited in 26AS">
+                </Field>
+                <Field label="TDS credited in 26AS">
                   <Amount value={detail.amounts.credited} />
-                </Row>
-                <Row label={recovered ? "Was unclaimable" : "Unclaimable"}>
+                </Field>
+                <Field label={recovered ? "Was unclaimable" : "Unclaimable"}>
                   <Amount value={detail.amounts.potentialRecovery} dashIfZero />
-                </Row>
+                </Field>
               </dl>
             </div>
           </Panel>
 
           <Panel>
             <PanelHeader
-              title="Evidence"
+              title="Evidence comparison"
               description="Our TDS receivable ledger against Form 26AS, field by field."
             />
             <EvidenceComparison detail={detail} />
@@ -250,8 +283,8 @@ export default async function CasePage({
 
           <Panel>
             <PanelHeader
-              title="AI Investigator"
-              description="An explanation of the deterministic finding, and a recommended remedy. Held to a fact fence."
+              title="AI investigation"
+              description="An explanation of the deterministic finding and a recommended remedy, held to a fact fence."
               action={
                 detail.investigation && RETRIABLE_STATUSES.has(detail.status)
                   ? investigateAction
@@ -261,9 +294,9 @@ export default async function CasePage({
             <InvestigationPanel detail={detail} investigateAction={investigateAction} />
           </Panel>
 
-          <Panel id="communication">
+          <Panel id="communication" className="scroll-mt-20">
             <PanelHeader
-              title="Correction request"
+              title="Recovery communication"
               description="Drafted for a human to approve. Approval is the only path to contacting a deductor."
               action={needsDraft(detail) ? draftAction : undefined}
             />
@@ -276,7 +309,7 @@ export default async function CasePage({
             />
           </Panel>
 
-          <Panel id="verification">
+          <Panel id="verification" className="scroll-mt-20">
             <PanelHeader
               title="Recovery verification"
               description="Re-reconciliation against the revised statement. The only thing that can mark a case recovered."
@@ -290,7 +323,7 @@ export default async function CasePage({
         </div>
 
         {/* ── Sidebar ──────────────────────────────────────────────────── */}
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Panel>
             <PanelHeader
               title="Recovery intelligence"
@@ -302,22 +335,22 @@ export default async function CasePage({
           <Panel>
             <PanelHeader title="Deductor" />
             <dl className="px-4 py-3.5">
-              <Row label="Name">{detail.deductor.name}</Row>
-              <Row label="TAN" mono>
+              <Field label="Name">{detail.deductor.name}</Field>
+              <Field label="TAN" mono>
                 {detail.deductor.tan}
-              </Row>
-              <Row label="Contact">{detail.deductor.contactName}</Row>
-              <Row label="Email" mono>
+              </Field>
+              <Field label="Contact">{detail.deductor.contactName}</Field>
+              <Field label="Email" mono>
                 {detail.deductor.contactEmail}
-              </Row>
-              <Row label="Segment">{detail.deductor.segment}</Row>
-              <Row label="Sector">{detail.deductor.sector}</Row>
-              <Row label="Prior correction rate">
+              </Field>
+              <Field label="Segment">{detail.deductor.segment}</Field>
+              <Field label="Sector">{detail.deductor.sector}</Field>
+              <Field label="Prior correction rate">
                 {Math.round(detail.deductor.priorCorrectionRate * 100)}%
-              </Row>
-              <Row label="Typical response">
+              </Field>
+              <Field label="Typical response">
                 {detail.deductor.avgResponseDays} days
-              </Row>
+              </Field>
             </dl>
           </Panel>
 
@@ -332,35 +365,30 @@ export default async function CasePage({
       </div>
 
       <p className="text-[11px] text-muted-foreground">
-        {APP.entity.name} · PAN{" "}
-        <span className="font-mono">{APP.entity.pan}</span> · Amounts are exact
+        {APP.entity.name} · PAN <span className="font-mono">{APP.entity.pan}</span> ·
+        Case <span className="font-mono">{detail.id}</span> · Amounts are exact
         integer paise from the deterministic engine, formatted for display only.
       </p>
     </div>
   );
 }
 
-function Row({
-  label,
-  children,
-  mono = false,
-}: {
-  label: string;
-  children: React.ReactNode;
-  mono?: boolean;
-}) {
-  return (
-    <div className="flex items-baseline justify-between gap-4 py-1">
-      <dt className="text-[12px] text-muted-foreground">{label}</dt>
-      <dd
-        className={`max-w-[60%] truncate text-right text-[12.5px] tabular-nums ${
-          mono ? "font-mono text-[12px]" : ""
-        }`}
-      >
-        {children}
-      </dd>
-    </div>
-  );
+function shortCaseRef(id: string): string {
+  const parts = id.split("_");
+  return parts.length >= 3 ? `Case #${parts[parts.length - 1]}` : id;
+}
+
+/**
+ * Whether a fresh draft is the useful thing to offer.
+ *
+ * Not when one is already awaiting approval or already sent — a second "draft"
+ * button there invites an operator to bypass the approval they are looking at.
+ */
+function needsDraft(detail: CaseDetail): boolean {
+  if (detail.recoveryTrack !== "DEDUCTOR_RECOVERY") return false;
+  const latest = detail.communications[0];
+  if (!latest) return true;
+  return latest.status === "REJECTED" || latest.status === "REVIEW_REQUIRED";
 }
 
 /**
@@ -385,9 +413,13 @@ function plainFinding(detail: CaseDetail): string {
     case "TAN_MISMATCH":
       return `The credit is reported under a different TAN from the one we have on record, so ${gap} does not reconcile to our ledger entry.`;
     case "PERIOD_MISMATCH":
-      return `The credit appears in Form 26AS against a different period from the payment. ${detail.amounts.potentialRecovery.isZero ? "It remains claimable in the same assessment year, so nothing is at risk." : `${gap} cannot be set off for the correct year.`}`;
+      return `The credit appears in Form 26AS against a different period from the payment. ${
+        detail.amounts.potentialRecovery.isZero
+          ? "It remains claimable in the same assessment year, so nothing is at risk."
+          : `${gap} cannot be set off for the correct year.`
+      }`;
     case "DUPLICATE_CREDIT":
-      return `The same deduction is reported more than once in Form 26AS. The excess would not survive scrutiny if claimed, so this is corrected in our own books rather than chased.`;
+      return `The same deduction is reported more than once in Form 26AS. The excess would not survive scrutiny if claimed, so this is corrected in our own books rather than chased with the deductor.`;
     case "CHALLAN_UNMATCHED":
       return `The entry is present in Form 26AS but its challan is unmatched at TRACES, so ${gap} is not yet in a usable booking state.`;
     case "UNRESOLVED":
@@ -395,19 +427,6 @@ function plainFinding(detail: CaseDetail): string {
     default:
       return `The engine classified this claim as ${outcomeLabel(detail.mismatchType).toLowerCase()}, leaving ${gap} unclaimable.`;
   }
-}
-
-/**
- * Whether a fresh draft is the useful thing to offer.
- *
- * Not when one is already awaiting approval or already sent — a second "draft"
- * button there invites an operator to bypass the approval they are looking at.
- */
-function needsDraft(detail: CaseDetail): boolean {
-  if (detail.recoveryTrack !== "DEDUCTOR_RECOVERY") return false;
-  const latest = detail.communications[0];
-  if (!latest) return true;
-  return latest.status === "REJECTED" || latest.status === "REVIEW_REQUIRED";
 }
 
 /** The single next step for a case, by status. The backend still has the final say. */
@@ -434,14 +453,12 @@ function nextStepFor(
     case "APPROVAL_PENDING":
       return {
         kind: "approve",
-        description: "A draft is ready. A named human must approve it before the deductor is contacted.",
+        description:
+          "A draft is ready. A named human must approve it before the deductor is contacted.",
       };
     case "CONTACTED":
     case "AWAITING_RESPONSE":
-      return {
-        kind: "simulate",
-        description: "Record the deductor's reply.",
-      };
+      return { kind: "simulate", description: "Record the deductor's reply." };
     case "CORRECTION_EXPECTED":
     case "VERIFICATION_PENDING":
       return {

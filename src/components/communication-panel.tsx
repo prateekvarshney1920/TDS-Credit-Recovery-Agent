@@ -1,12 +1,12 @@
-import { Mail, ShieldCheck, ShieldAlert } from "lucide-react";
+import { CircleAlert, Mail, ShieldAlert, ShieldCheck } from "lucide-react";
 import { CommunicationActions } from "@/components/case-actions";
 import { Chip } from "@/components/ui/chip";
-import { Field, PanelBody, PanelState } from "@/components/ui/panel";
+import { Eyebrow, Field, PanelBody, PanelState } from "@/components/ui/panel";
 import type { CommunicationView } from "@/db/views";
-import { actionLabel } from "@/lib/labels";
+import { actionLabel, type Tone } from "@/lib/labels";
 
-const COMM_STATUS: Record<string, { label: string; tone: "neutral" | "info" | "warning" | "attention" | "success" }> = {
-  DRAFT: { label: "Draft — awaiting approval", tone: "warning" },
+const COMM_STATUS: Record<string, { label: string; tone: Tone }> = {
+  DRAFT: { label: "Awaiting approval", tone: "warning" },
   SENT: { label: "Sent", tone: "success" },
   APPROVED: { label: "Approved", tone: "success" },
   REJECTED: { label: "Rejected", tone: "attention" },
@@ -16,8 +16,9 @@ const COMM_STATUS: Record<string, { label: string; tone: "neutral" | "info" | "w
 /**
  * The correction request.
  *
- * Rendered as the letter it is, not as a form. The approval controls come from
- * the backend's own `canApprove` / `canReject` — the UI never offers an action
+ * Laid out as the workflow artifact it is — a letter with a header block and a
+ * body — rather than as a form or a mail client. The approval controls come from
+ * the backend's own `canApprove` / `canReject`, so the UI never offers an action
  * the workflow forbids, and the simulated-delivery notice is never hidden.
  */
 export function CommunicationPanel({
@@ -43,19 +44,22 @@ export function CommunicationPanel({
       />
     ) : (
       <PanelState
-        title="No external communication for this case"
+        title="Internal correction — not a deductor recovery"
         detail="The correction belongs in our own books, so there is no deductor to ask. No letter is drafted, and none can be sent."
       />
     );
   }
 
   const [latest, ...history] = communications;
-  const status = COMM_STATUS[latest.status] ?? { label: latest.status, tone: "neutral" as const };
+  const status = COMM_STATUS[latest.status] ?? {
+    label: latest.status,
+    tone: "neutral" as Tone,
+  };
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2 border-b bg-muted/30 px-4 py-2">
-        <Mail className="size-3.5 text-muted-foreground" aria-hidden />
+      <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface-sunken px-4 py-2">
+        <Mail className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
         <Chip tone={status.tone} dot>
           {status.label}
         </Chip>
@@ -73,48 +77,62 @@ export function CommunicationPanel({
         <Chip>{latest.generatedBy === "AI" ? "AI drafted" : "Template drafted"}</Chip>
         {latest.edited ? <Chip tone="info">Edited by reviewer</Chip> : null}
         <span className="ml-auto text-[11px] text-muted-foreground">
-          Delivery simulated — no email sent.
+          Delivery simulated — no email was sent.
         </span>
       </div>
 
       <PanelBody className="space-y-3">
-        <dl className="grid gap-x-8 sm:grid-cols-2">
-          <Field label="To">
-            {latest.recipient.name}{" "}
-            <span className="font-mono text-[11.5px] text-muted-foreground">
-              &lt;{latest.recipient.email}&gt;
-            </span>
-          </Field>
-          <Field label="Requested action">{actionLabel(latest.requestedAction)}</Field>
-        </dl>
-
-        <div className="rounded-md border bg-background">
-          <div className="border-b px-3 py-2">
-            <div className="text-[11px] tracking-wide text-muted-foreground uppercase">
-              Subject
+        {/* The letter, as a document. */}
+        <article className="overflow-hidden rounded border border-border">
+          <header className="border-b border-border bg-surface-sunken px-3.5 py-2.5">
+            <dl className="grid gap-x-8 gap-y-0 sm:grid-cols-2">
+              <Field label="To">
+                {latest.recipient.name}{" "}
+                <span className="font-mono text-[11.5px] text-muted-foreground">
+                  &lt;{latest.recipient.email}&gt;
+                </span>
+              </Field>
+              <Field label="Requested action">
+                {actionLabel(latest.requestedAction)}
+              </Field>
+            </dl>
+            <div className="mt-2 border-t border-border pt-2">
+              <Eyebrow>Subject</Eyebrow>
+              <div className="mt-0.5 text-[13px] font-semibold">{latest.subject}</div>
             </div>
-            <div className="mt-0.5 text-[13px] font-medium">{latest.subject}</div>
-          </div>
-          <p className="px-3 py-3 text-[12.5px] leading-relaxed whitespace-pre-wrap">
+          </header>
+          <p className="px-3.5 py-3.5 text-[12.5px] leading-relaxed whitespace-pre-wrap">
             {latest.body}
           </p>
-        </div>
+        </article>
 
         {!latest.guardrailsPassed && latest.validationReason ? (
-          <p className="rounded border border-destructive/30 bg-destructive/5 px-3 py-2 text-[12px] leading-relaxed text-destructive">
-            {latest.validationReason} This draft cannot be approved.
+          <p className="flex items-start gap-2 rounded border border-danger-border bg-danger-subtle px-3 py-2 text-[12px] leading-relaxed text-danger">
+            <ShieldAlert className="mt-px size-3.5 shrink-0" aria-hidden />
+            <span>{latest.validationReason} This draft cannot be approved.</span>
+          </p>
+        ) : null}
+
+        {latest.canApprove ? (
+          <p className="flex items-start gap-2 rounded border border-warning-border bg-warning-subtle px-3 py-2 text-[12px] leading-relaxed text-warning">
+            <CircleAlert className="mt-px size-3.5 shrink-0" aria-hidden />
+            <span>
+              <strong className="font-semibold">Human approval required.</strong>{" "}
+              Approval is required before any external communication. Nothing has
+              been sent.
+            </span>
           </p>
         ) : null}
 
         {latest.status === "SENT" ? (
-          <dl className="grid gap-x-8 rounded border bg-emerald-600/[0.05] px-3 py-2 sm:grid-cols-2">
+          <dl className="grid gap-x-8 rounded border border-success-border bg-success-subtle px-3.5 py-2.5 sm:grid-cols-2">
             <Field label="Approved by" mono>
               {latest.approvedBy ?? "—"}
             </Field>
             <Field label="Approved at" mono>
               {formatStamp(latest.approvedAt)}
             </Field>
-            <Field label="Delivery mode" mono>
+            <Field label="Delivery" mono>
               {latest.deliveryMode}
             </Field>
             <Field label="Contacted at" mono>
@@ -124,7 +142,7 @@ export function CommunicationPanel({
         ) : null}
 
         {latest.status === "REJECTED" ? (
-          <dl className="grid gap-x-8 rounded border border-destructive/25 bg-destructive/5 px-3 py-2 sm:grid-cols-2">
+          <dl className="grid gap-x-8 rounded border border-danger-border bg-danger-subtle px-3.5 py-2.5 sm:grid-cols-2">
             <Field label="Rejected by" mono>
               {latest.rejectedBy ?? "—"}
             </Field>
@@ -138,14 +156,14 @@ export function CommunicationPanel({
         ) : null}
 
         {history.length > 0 ? (
-          <details className="rounded border bg-muted/30 px-3 py-2">
-            <summary className="cursor-pointer text-[12px] text-muted-foreground">
+          <details className="rounded border border-border bg-surface-sunken px-3 py-2">
+            <summary className="cursor-pointer text-[12px] text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none">
               {history.length} earlier draft{history.length === 1 ? "" : "s"}
             </summary>
             <ul className="mt-2 space-y-1.5">
               {history.map((item) => (
                 <li key={item.id} className="flex items-center gap-2 text-[11.5px]">
-                  <Chip tone={(COMM_STATUS[item.status]?.tone) ?? "neutral"}>
+                  <Chip tone={COMM_STATUS[item.status]?.tone ?? "neutral"}>
                     {COMM_STATUS[item.status]?.label ?? item.status}
                   </Chip>
                   <span className="min-w-0 flex-1 truncate text-muted-foreground">

@@ -1,16 +1,16 @@
-import { Sparkles } from "lucide-react";
+import { ArrowRight, CircleAlert, Sparkles } from "lucide-react";
 import { Chip } from "@/components/ui/chip";
-import { PanelBody, PanelState } from "@/components/ui/panel";
+import { Eyebrow, PanelBody, PanelState } from "@/components/ui/panel";
 import type { CaseDetail } from "@/db/views";
 import { actionLabel, signalFieldLabel } from "@/lib/labels";
 
 /**
  * The AI Investigator's finding.
  *
- * Deliberately styled as commentary, not as a source of truth: the amounts and
- * identifiers on this page all come from the deterministic engine, and this panel
- * carries a visible provenance rail so a reader is never in doubt about which is
- * which.
+ * Deliberately styled as analysis, not as a chat: a provenance rail across the
+ * top, prose in sections, and the recommended action as the one prominent
+ * element. Every amount and identifier on this page comes from the deterministic
+ * engine, and the rail exists so a reader is never in doubt which is which.
  */
 export function InvestigationPanel({
   detail,
@@ -25,7 +25,7 @@ export function InvestigationPanel({
     return (
       <PanelState
         title="Investigation not yet completed"
-        detail="The deterministic engine has already classified this case. Run the investigator to get a written explanation and a recommended remedy."
+        detail="The deterministic engine has already classified this case. Run the investigator for a written explanation of the evidence and a recommended remedy."
         action={investigateAction}
       />
     );
@@ -35,6 +35,7 @@ export function InvestigationPanel({
     return (
       <PanelState
         title="Investigation requires review"
+        tone="error"
         detail={
           investigation.validationReason ||
           "The guardrails rejected the model output, so no finding is shown. Nothing was accepted into the case."
@@ -48,26 +49,27 @@ export function InvestigationPanel({
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2 border-b border-brand/20 bg-brand/[0.04] px-4 py-2">
-        <Sparkles className="size-3.5 text-brand" aria-hidden />
-        <span className="text-[11.5px] font-medium text-brand">
-          AI investigation — interpretation, not financial truth
+      <div className="flex flex-wrap items-center gap-2 border-b border-brand-border bg-brand-subtle px-4 py-2">
+        <Sparkles className="size-3.5 shrink-0 text-brand" aria-hidden />
+        <span className="text-[11.5px] font-semibold text-brand">AI assisted</span>
+        <span className="text-[11.5px] text-brand/75">
+          Evidence-grounded analysis — interpretation, not financial truth
         </span>
         <span className="ml-auto flex items-center gap-1.5">
           {/* Provenance, stated rather than implied. */}
           {investigation.source === "CACHE" ? (
             <Chip title="Replayed from fixtures/ai-cache.json. No live model is configured.">
-              replayed fixture
+              Replayed fixture
             </Chip>
           ) : investigation.source === "FALLBACK" ? (
             <Chip title="Composed deterministically because no model answered.">
-              deterministic
+              Deterministic
             </Chip>
           ) : (
             <Chip>{investigation.model}</Chip>
           )}
           <Chip tone="info">
-            confidence {Math.round(finding.confidence * 100)}%
+            {Math.round(finding.confidence * 100)}% confidence
           </Chip>
         </span>
       </div>
@@ -78,7 +80,7 @@ export function InvestigationPanel({
 
         {evidence.length > 0 ? (
           <div>
-            <SectionLabel>Evidence cited</SectionLabel>
+            <Eyebrow>Evidence</Eyebrow>
             <ul className="mt-1.5 space-y-1.5">
               {evidence.map((item) => (
                 <li key={`${item.field}-${item.importance}`} className="flex gap-2.5">
@@ -97,23 +99,30 @@ export function InvestigationPanel({
           </div>
         ) : null}
 
-        <div className="rounded-md border bg-muted/40 px-3 py-2.5">
-          <SectionLabel>Recommended action</SectionLabel>
-          <div className="mt-1 text-[13px] font-medium">
-            {actionLabel(recovery.recommendedAction)}
+        {/* The one prominent element in the panel. */}
+        <div className="rounded border border-brand-border bg-brand-subtle/60 px-3.5 py-3">
+          <Eyebrow className="text-brand/80">Recommended action</Eyebrow>
+          <div className="mt-1 flex items-center gap-2">
+            <ArrowRight className="size-4 shrink-0 text-brand" aria-hidden />
+            <span className="text-[14px] font-semibold tracking-tight">
+              {actionLabel(recovery.recommendedAction)}
+            </span>
           </div>
-          <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
+          <p className="mt-1.5 text-[12px] leading-relaxed text-muted-foreground">
             {recovery.reason}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-[11.5px] text-muted-foreground">
-            <Chip>effort {recovery.estimatedEffort.toLowerCase()}</Chip>
+            <Chip>Effort {recovery.estimatedEffort.toLowerCase()}</Chip>
             <span>{recovery.expectedOutcome}</span>
           </div>
         </div>
 
         <div>
-          <SectionLabel>Uncertainty</SectionLabel>
-          <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">
+          <Eyebrow>Uncertainty</Eyebrow>
+          <p className="mt-1 flex items-start gap-2 text-[12.5px] leading-relaxed text-muted-foreground">
+            {uncertainty.hasMaterialUncertainty ? (
+              <CircleAlert className="mt-px size-3.5 shrink-0 text-warning" aria-hidden />
+            ) : null}
             {uncertainty.hasMaterialUncertainty
               ? uncertainty.reason || "The agent flagged material uncertainty."
               : "The agent reported no material uncertainty in this finding."}
@@ -127,16 +136,8 @@ export function InvestigationPanel({
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <SectionLabel>{title}</SectionLabel>
+      <Eyebrow>{title}</Eyebrow>
       <p className="mt-1 text-[13px] leading-relaxed">{children}</p>
     </div>
-  );
-}
-
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-      {children}
-    </span>
   );
 }

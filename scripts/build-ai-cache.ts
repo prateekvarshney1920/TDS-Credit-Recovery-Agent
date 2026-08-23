@@ -17,7 +17,7 @@
  * point: a stale fixture stops matching rather than quietly misleading.
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { hashRequest } from "@/agents/gateway";
 import {
@@ -121,10 +121,10 @@ function investigationFor(bundle: EvidenceBundle): InvestigationResult {
 }
 
 async function main() {
-  const cache: Record<string, unknown> = existsSync(CACHE_PATH)
-    ? (JSON.parse(readFileSync(CACHE_PATH, "utf8")) as Record<string, unknown>)
-    : {};
-  cache._readme = README;
+  // Rebuilt from scratch rather than merged. The cache key covers the case's
+  // event history, so merging would leave an entry per historical state — dead
+  // weight that also makes it hard to tell which fixture is current.
+  const cache: Record<string, unknown> = { _readme: README };
 
   const run = await prisma.reconRun.findFirst({
     where: { version: 1 },

@@ -162,7 +162,12 @@ request time.
 
 ## Operator UI
 
-Three screens, server-rendered. Reads go through a thin projection layer
+Three screens, server-rendered, on a compact enterprise shell: a left rail
+(Dashboard / Recovery Queue, then Investigations, Approvals and Verification as
+real filtered views of the queue), a top bar with search and the Simulation Mode
+indicator, and a light neutral canvas with white surfaces.
+
+Reads go through a thin projection layer
 ([`src/db/views.ts`](./src/db/views.ts)) that selects persisted columns and
 formats them; **every consequential action posts to the existing API routes**, so
 no business logic is duplicated in React.

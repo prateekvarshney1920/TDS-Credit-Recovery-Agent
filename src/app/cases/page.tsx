@@ -2,14 +2,13 @@ import Link from "next/link";
 import { CaseTable } from "@/components/case-table";
 import { Amount } from "@/components/metric";
 import { QueueFilters } from "@/components/queue-filters";
-import { Panel } from "@/components/ui/panel";
+import { Eyebrow, Panel } from "@/components/ui/panel";
 import { caseQueue, money, type QueueFilters as Filters } from "@/db/views";
+import { rootCauseLabel, statusMeta, trackLabel } from "@/lib/labels";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Recovery Queue",
-};
+export const metadata = { title: "Recovery Queue" };
 
 const SORTS = new Set(["priority", "amount", "probability", "age"]);
 
@@ -29,47 +28,75 @@ export default async function CasesPage({
     search: first("q"),
     status: first("status"),
     rootCause: first("rootCause"),
+    track: first("track"),
     sort: (sortParam && SORTS.has(sortParam) ? sortParam : "priority") as Filters["sort"],
     page: Number.parseInt(first("page") ?? "1", 10) || 1,
     limit: 25,
   };
 
   const queue = await caseQueue(filters);
+  const filtered = Boolean(
+    filters.search || filters.status || filters.rootCause || filters.track,
+  );
 
-  // Page totals, summed from the same stored integers the rows display.
-  const pagePotential = money(
+  // Page total, summed from the same stored integers the rows display.
+  const pageTotal = money(
     queue.rows.reduce((total, row) => total + BigInt(row.potentialRecovery.paise), 0n),
   );
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[19px] font-semibold tracking-tight">Recovery queue</h1>
-          <p className="mt-1 text-[12.5px] text-muted-foreground">
-            Every claim, highest recovery priority first. Amounts are the
-            identified gap — recovery is only claimed once verification proves it.
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="text-[17px] font-semibold tracking-tight">
+            Prioritise cases with the highest recovery impact
+          </h2>
+          <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-muted-foreground">
+            Amounts are the identified gap. Recovery is only ever claimed once
+            re-reconciliation proves it.
           </p>
+          {filtered ? (
+            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11.5px]">
+              <span className="text-muted-foreground">Filtered by</span>
+              {filters.status ? (
+                <FilterTag>{statusMeta(filters.status).label}</FilterTag>
+              ) : null}
+              {filters.rootCause ? (
+                <FilterTag>{rootCauseLabel(filters.rootCause)}</FilterTag>
+              ) : null}
+              {filters.track ? <FilterTag>{trackLabel(filters.track)}</FilterTag> : null}
+              {filters.search ? <FilterTag>“{filters.search}”</FilterTag> : null}
+            </div>
+          ) : null}
         </div>
-        <div className="text-right">
-          <div className="text-[11.5px] text-muted-foreground">On this page</div>
-          <div className="text-[15px] font-semibold tabular-nums">
-            <Amount value={pagePotential} />
+
+        <div className="flex items-stretch divide-x divide-border rounded-md border border-border bg-surface">
+          <div className="px-4 py-2.5 text-right">
+            <Eyebrow>Cases</Eyebrow>
+            <div className="mt-0.5 text-[15px] font-semibold tabular-nums">
+              {queue.total.toLocaleString("en-IN")}
+            </div>
+          </div>
+          <div className="px-4 py-2.5 text-right">
+            <Eyebrow>On this page</Eyebrow>
+            <div className="mt-0.5 text-[15px] font-semibold tabular-nums">
+              <Amount value={pageTotal} />
+            </div>
           </div>
         </div>
       </div>
 
-      <Panel>
+      <Panel className="min-w-0">
         <QueueFilters facets={queue.facets} />
         <CaseTable
           rows={queue.rows}
           emptyTitle={
-            queue.total === 0 && !filters.search && !filters.status
+            queue.total === 0 && !filtered
               ? "No reconciliation run yet"
-              : "No cases match these filters"
+              : "No recovery cases match your filters"
           }
           emptyDetail={
-            queue.total === 0 && !filters.search && !filters.status
+            queue.total === 0 && !filtered
               ? "Seed the dataset and run a reconciliation to populate the queue."
               : "Try clearing the search or widening the status filter."
           }
@@ -85,6 +112,14 @@ export default async function CasesPage({
         ) : null}
       </Panel>
     </div>
+  );
+}
+
+function FilterTag({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="rounded border border-brand-border bg-brand-subtle px-1.5 py-0.5 font-medium text-brand">
+      {children}
+    </span>
   );
 }
 
@@ -114,7 +149,10 @@ function Pagination({
   const to = Math.min(page * limit, total);
 
   return (
-    <div className="flex items-center justify-between gap-4 border-t bg-muted/30 px-4 py-2.5 text-[12px]">
+    <nav
+      aria-label="Pagination"
+      className="flex items-center justify-between gap-4 border-t border-border px-4 py-2.5 text-[12px]"
+    >
       <span className="text-muted-foreground tabular-nums">
         {from.toLocaleString("en-IN")}–{to.toLocaleString("en-IN")} of{" "}
         {total.toLocaleString("en-IN")} cases
@@ -123,12 +161,14 @@ function Pagination({
         {page > 1 ? (
           <Link
             href={href(page - 1)}
-            className="rounded border px-2 py-1 transition-colors hover:bg-muted"
+            className="rounded border border-border px-2 py-1 transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           >
             Previous
           </Link>
         ) : (
-          <span className="rounded border px-2 py-1 text-muted-foreground/50">Previous</span>
+          <span className="rounded border border-border px-2 py-1 text-muted-foreground/45">
+            Previous
+          </span>
         )}
         <span className="px-1 text-muted-foreground tabular-nums">
           {page} / {pageCount}
@@ -136,14 +176,16 @@ function Pagination({
         {page < pageCount ? (
           <Link
             href={href(page + 1)}
-            className="rounded border px-2 py-1 transition-colors hover:bg-muted"
+            className="rounded border border-border px-2 py-1 transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           >
             Next
           </Link>
         ) : (
-          <span className="rounded border px-2 py-1 text-muted-foreground/50">Next</span>
+          <span className="rounded border border-border px-2 py-1 text-muted-foreground/45">
+            Next
+          </span>
         )}
       </div>
-    </div>
+    </nav>
   );
 }

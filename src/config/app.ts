@@ -14,9 +14,3 @@ export const APP = {
   /** Every dataset in this prototype is synthetic. Surfaced in the UI, never hidden. */
   dataIsSynthetic: true,
 } as const;
-
-/** Primary navigation. */
-export const NAV = [
-  { href: "/", label: "Dashboard" },
-  { href: "/cases", label: "Recovery Queue" },
-] as const;

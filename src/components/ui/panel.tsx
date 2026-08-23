@@ -1,18 +1,18 @@
 import { cn } from "@/lib/utils";
 
 /**
- * The layout unit for every screen: a bordered surface with a titled header rail
- * and a flush body. One radius, one border weight, one header height — so a page
- * of eight panels reads as one document rather than eight cards.
+ * The layout unit for every screen: a white surface on a neutral canvas, with a
+ * titled header rail and a flush body.
+ *
+ * One radius, one border weight, one header height — so a page of eight panels
+ * reads as one document rather than eight competing cards. Elevation comes from
+ * the surface being lighter than the canvas, not from a shadow.
  */
-export function Panel({
-  className,
-  ...props
-}: React.ComponentProps<"section">) {
+export function Panel({ className, ...props }: React.ComponentProps<"section">) {
   return (
     <section
       className={cn(
-        "overflow-hidden rounded-lg border bg-card text-card-foreground",
+        "overflow-hidden rounded-md border border-border bg-surface text-card-foreground",
         className,
       )}
       {...props}
@@ -34,7 +34,7 @@ export function PanelHeader({
   return (
     <header
       className={cn(
-        "flex items-start justify-between gap-4 border-b bg-muted/30 px-4 py-2.5",
+        "flex items-start justify-between gap-4 border-b border-border px-4 py-3",
         className,
       )}
     >
@@ -55,7 +55,7 @@ export function PanelBody({ className, ...props }: React.ComponentProps<"div">) 
   return <div className={cn("px-4 py-3.5", className)} {...props} />;
 }
 
-/** A label/value row. The workhorse of the case detail screen. */
+/** A label/value row. The workhorse of the case workspace. */
 export function Field({
   label,
   children,
@@ -82,19 +82,31 @@ export function Field({
   );
 }
 
-/** Empty, loading and error states share one shape so they never look ad hoc. */
+/**
+ * Empty, loading and error states share one shape so they never look ad hoc —
+ * and never contain a number that could be mistaken for data.
+ */
 export function PanelState({
   title,
   detail,
   action,
+  tone = "neutral",
 }: {
   title: string;
   detail?: string;
   action?: React.ReactNode;
+  tone?: "neutral" | "error";
 }) {
   return (
     <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
-      <p className="text-[13px] font-medium">{title}</p>
+      <p
+        className={cn(
+          "text-[13px] font-medium",
+          tone === "error" && "text-danger",
+        )}
+      >
+        {title}
+      </p>
       {detail ? (
         <p className="max-w-md text-[12px] leading-relaxed text-muted-foreground">
           {detail}
@@ -102,5 +114,18 @@ export function PanelState({
       ) : null}
       {action ? <div className="mt-1">{action}</div> : null}
     </div>
+  );
+}
+
+/** A small uppercase label used above metrics and inside panels. */
+export function Eyebrow({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      className={cn(
+        "text-[10.5px] font-semibold tracking-[0.07em] text-muted-foreground uppercase",
+        className,
+      )}
+      {...props}
+    />
   );
 }

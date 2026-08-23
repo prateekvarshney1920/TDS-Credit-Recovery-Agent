@@ -1,6 +1,7 @@
+import { Check, Minus, X } from "lucide-react";
 import { Amount } from "@/components/metric";
 import { Chip } from "@/components/ui/chip";
-import { Field, PanelBody, PanelState } from "@/components/ui/panel";
+import { Eyebrow, Field, PanelBody, PanelState } from "@/components/ui/panel";
 import { cn } from "@/lib/utils";
 import type { CaseDetail, EvidenceSignalView } from "@/db/views";
 import { signalFieldLabel, signalMeta, trackLabel, TONE_TEXT } from "@/lib/labels";
@@ -8,19 +9,20 @@ import { signalFieldLabel, signalMeta, trackLabel, TONE_TEXT } from "@/lib/label
 /**
  * The authoritative evidence: our ledger against Form 26AS, field by field.
  *
- * Two things the layout has to make unmissable — which side a value came from,
- * and which fields disagree. Hence the two labelled columns and a verdict chip
- * per row, rather than a diff the reader has to decode.
+ * Two things the layout must make unmissable — which side a value came from, and
+ * which field disagrees. Hence two labelled columns and a verdict per row, with
+ * an icon and a word alongside the colour so the status never depends on colour
+ * alone. Matched rows stay quiet; the mismatch is the only thing that shouts.
  */
 export function EvidenceComparison({ detail }: { detail: CaseDetail }) {
   const { ledger, taxCredit, evidence } = detail;
 
   /**
-   * The engine's own verdict per field, keyed by its signal name.
+   * The engine's own verdict per field.
    *
-   * The comparison rows defer to this rather than comparing the two displayed
-   * strings: "Q3 · FY 2024-25" and "Q3 · AY 2025-26" are the *same* period, and a
-   * naive string diff would report a mismatch the engine never found.
+   * The rows defer to this rather than diffing the two displayed strings:
+   * "Q3 · FY 2024-25" and "Q3 · AY 2025-26" are the *same* period, and a naive
+   * comparison would report a mismatch the engine never found.
    */
   const verdictByField = new Map(evidence.map((signal) => [signal.field, signal]));
 
@@ -35,16 +37,14 @@ export function EvidenceComparison({ detail }: { detail: CaseDetail }) {
 
   return (
     <>
-      {/* Header rail naming the two sources. Everything below inherits it. */}
-      <div className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-3 border-b bg-muted/30 px-4 py-2 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-        <span>Field</span>
-        <span>Our ledger</span>
-        <span>Form 26AS</span>
-        <span className="text-right">Verdict</span>
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-3 border-b border-border bg-surface-sunken px-4 py-2">
+        <Eyebrow>Field</Eyebrow>
+        <Eyebrow className="text-foreground/70">Our ledger</Eyebrow>
+        <Eyebrow className="text-foreground/70">Form 26AS</Eyebrow>
+        <Eyebrow className="text-right">Status</Eyebrow>
       </div>
 
-      <ul className="divide-y">
-        {/* The identity and amount rows, straight from the persisted rows. */}
+      <ul className="divide-y divide-border/70">
         <Row
           label="Deductee PAN"
           ledgerValue={ledger.deducteePan}
@@ -64,6 +64,7 @@ export function EvidenceComparison({ detail }: { detail: CaseDetail }) {
           ledgerValue={ledger.tdsExpected.display}
           creditValue={taxCredit?.tdsCredited.display ?? null}
           signal={verdictByField.get("tds")}
+          emphasis
         />
         <Row
           label="Gross amount"
@@ -102,19 +103,18 @@ export function EvidenceComparison({ detail }: { detail: CaseDetail }) {
         />
       </ul>
 
-      {/* The engine's own per-signal verdicts, when a candidate was compared. */}
       {evidence.length > 0 ? (
-        <div className="border-t">
-          <div className="border-b bg-muted/30 px-4 py-2 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-            Engine signals · {evidence.length} compared
-          </div>
-          <ul className="divide-y">
+        <details className="border-t border-border">
+          <summary className="cursor-pointer px-4 py-2 text-[11.5px] text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none">
+            Engine signals · {evidence.length} fields compared
+          </summary>
+          <ul className="divide-y divide-border/70 border-t border-border">
             {evidence.map((signal) => {
               const meta = signalMeta(signal.result);
               return (
                 <li
                   key={`${signal.field}-${signal.result}`}
-                  className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)_auto] items-baseline gap-3 px-4 py-1.5"
+                  className="grid grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)_auto] items-baseline gap-3 px-4 py-1.5"
                 >
                   <span className="text-[12px] font-medium">
                     {signalFieldLabel(signal.field)}
@@ -127,20 +127,18 @@ export function EvidenceComparison({ detail }: { detail: CaseDetail }) {
               );
             })}
           </ul>
-        </div>
+        </details>
       ) : null}
 
       {/* Reference identifiers, kept out of the comparison so they don't compete. */}
-      <PanelBody className="grid gap-x-8 gap-y-0 border-t bg-muted/20 sm:grid-cols-2">
+      <PanelBody className="grid gap-x-8 gap-y-0 border-t border-border bg-surface-sunken sm:grid-cols-2">
         <Field label="Transaction reference" mono>
           {ledger.txnRef}
         </Field>
         <Field label="Invoice" mono>
           {ledger.invoiceNo}
         </Field>
-        <Field label="TDS rate applied">
-          {(ledger.tdsRateBps / 100).toFixed(2)}%
-        </Field>
+        <Field label="TDS rate applied">{(ledger.tdsRateBps / 100).toFixed(2)}%</Field>
         <Field label="26AS statement reference" mono>
           {taxCredit?.statementId ?? "—"}
         </Field>
@@ -156,6 +154,7 @@ function Row({
   signal,
   mono = false,
   neutral = false,
+  emphasis = false,
 }: {
   label: string;
   ledgerValue: string;
@@ -163,11 +162,13 @@ function Row({
   signal?: EvidenceSignalView;
   mono?: boolean;
   neutral?: boolean;
+  /** The money row, given slightly heavier type. */
+  emphasis?: boolean;
 }) {
   const missing = creditValue === null;
 
   // The engine's verdict wins wherever it has one; a string diff is only the
-  // fallback for fields it did not score (or when there is no candidate at all).
+  // fallback for fields it did not score, or when there was no candidate at all.
   const engine = signal ? signalMeta(signal.result) : null;
   const agrees = !missing && creditValue === ledgerValue;
   const disagrees = engine
@@ -192,24 +193,44 @@ function Row({
           ? "Match"
           : "Mismatch";
 
+  // Icon + word + colour: three cues, so none of them is load-bearing alone.
+  const Icon = neutral || missing ? Minus : disagrees ? X : Check;
+
   return (
-    <li className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] items-baseline gap-3 px-4 py-2">
+    <li
+      className={cn(
+        "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] items-baseline gap-3 px-4 py-2",
+        disagrees && !neutral && "bg-danger-subtle/40",
+      )}
+    >
       <span className="text-[12px] text-muted-foreground">{label}</span>
-      <span className={cn("text-[12.5px] tabular-nums", mono && "font-mono text-[12px]")}>
+      <span
+        className={cn(
+          "tabular-nums",
+          mono ? "font-mono text-[12px]" : "text-[12.5px]",
+          emphasis && "text-[13px] font-semibold",
+        )}
+      >
         {ledgerValue}
       </span>
       <span
         className={cn(
-          "text-[12.5px] tabular-nums",
-          mono && "font-mono text-[12px]",
+          "tabular-nums",
+          mono ? "font-mono text-[12px]" : "text-[12.5px]",
+          emphasis && "text-[13px] font-semibold",
           missing && "text-muted-foreground italic",
-          !missing && !neutral && disagrees && "font-medium " + TONE_TEXT.attention,
+          !missing && !neutral && disagrees && `font-semibold ${TONE_TEXT.attention}`,
         )}
       >
         {creditValue ?? "not reported"}
       </span>
-      <span className="text-right">
-        {verdict ? <Chip tone={tone}>{verdict}</Chip> : null}
+      <span className="flex items-center justify-end">
+        {verdict ? (
+          <Chip tone={tone}>
+            <Icon className="size-3" aria-hidden />
+            {verdict}
+          </Chip>
+        ) : null}
       </span>
     </li>
   );
@@ -224,10 +245,8 @@ export function RecoveryIntelligence({ detail }: { detail: CaseDetail }) {
     <PanelBody className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <div className="text-[11.5px] tracking-wide text-muted-foreground uppercase">
-            Recovery probability
-          </div>
-          <div className="mt-0.5 flex items-baseline gap-2">
+          <Eyebrow>Recovery probability</Eyebrow>
+          <div className="mt-1 flex items-baseline gap-2">
             <span className="text-[22px] leading-none font-semibold tabular-nums">
               {scoring.recoveryProbability === null
                 ? "—"
@@ -246,10 +265,8 @@ export function RecoveryIntelligence({ detail }: { detail: CaseDetail }) {
         </div>
 
         <div>
-          <div className="text-[11.5px] tracking-wide text-muted-foreground uppercase">
-            Priority score
-          </div>
-          <div className="mt-0.5 text-[22px] leading-none font-semibold tabular-nums">
+          <Eyebrow>Priority score</Eyebrow>
+          <div className="mt-1 text-[22px] leading-none font-semibold tabular-nums">
             {scoring.priorityScore ?? "—"}
             <span className="text-[13px] font-normal text-muted-foreground"> / 100</span>
           </div>
@@ -262,31 +279,34 @@ export function RecoveryIntelligence({ detail }: { detail: CaseDetail }) {
       {scoring.priorityFactors.length > 0 ? (
         <div>
           {/* A stacked bar makes "sums to the total" visible rather than claimed. */}
-          <div className="flex h-2 w-full overflow-hidden rounded-full bg-muted">
+          <div
+            className="flex h-1.5 w-full overflow-hidden rounded-full bg-secondary"
+            aria-hidden
+          >
             {scoring.priorityFactors.map((factor, index) => (
               <div
                 key={factor.key}
-                className={cn(
-                  index % 2 === 0 ? "bg-brand/70" : "bg-brand/40",
-                  "h-full",
-                )}
+                className={cn("h-full", index % 2 === 0 ? "bg-brand/70" : "bg-brand/40")}
                 style={{ width: `${total > 0 ? (factor.value / total) * 100 : 0}%` }}
                 title={`${factor.key}: ${factor.value}`}
               />
             ))}
           </div>
-          <dl className="mt-2 space-y-0">
+          <ul className="mt-2 space-y-0.5">
             {scoring.priorityExplanation.map((line) => (
-              <div key={line} className="flex gap-2 py-0.5 text-[12px]">
-                <span className="text-muted-foreground">·</span>
-                <span className="text-muted-foreground">{line}</span>
-              </div>
+              <li
+                key={line}
+                className="flex gap-2 text-[11.5px] leading-snug text-muted-foreground"
+              >
+                <span aria-hidden>·</span>
+                <span>{line}</span>
+              </li>
             ))}
-          </dl>
+          </ul>
         </div>
       ) : null}
 
-      <dl className="grid gap-x-8 sm:grid-cols-2">
+      <dl className="grid gap-x-8 border-t border-border pt-2 sm:grid-cols-2">
         <Field label="Recovery track">{trackLabel(detail.recoveryTrack)}</Field>
         <Field label="Recoverable">
           <Amount value={amounts.potentialRecovery} dashIfZero />
@@ -298,7 +318,7 @@ export function RecoveryIntelligence({ detail }: { detail: CaseDetail }) {
       </dl>
 
       {detail.eligibilityReason ? (
-        <p className="rounded border bg-muted/40 px-3 py-2 text-[12px] leading-relaxed text-muted-foreground">
+        <p className="rounded border border-border bg-surface-sunken px-3 py-2 text-[12px] leading-relaxed text-muted-foreground">
           {detail.eligibilityReason}
         </p>
       ) : null}
