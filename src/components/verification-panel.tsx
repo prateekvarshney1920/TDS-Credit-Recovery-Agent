@@ -116,9 +116,9 @@ export function VerificationPanel({
           {/* ── The conclusion ───────────────────────────────────────────── */}
           <div
             className={cn(
-              "rounded border px-4 py-3.5",
+              "rounded-lg border px-4 py-4",
               recovered
-                ? "border-success-border bg-success-subtle"
+                ? "animate-settle border-success-border bg-success-subtle"
                 : "border-border bg-surface-sunken",
             )}
           >
@@ -161,7 +161,7 @@ export function VerificationPanel({
 
         {/* ── The criteria ──────────────────────────────────────────────── */}
         {verification.criteria.length > 0 ? (
-          <div className="overflow-hidden rounded border border-border">
+          <div className="overflow-hidden rounded-lg border border-border">
             <div className="border-b border-border bg-surface-sunken px-3 py-1.5">
               <Eyebrow>Verification criteria · all eight, or no recovery</Eyebrow>
             </div>
@@ -209,7 +209,7 @@ function Stage({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded border border-border bg-surface px-3.5 py-2.5">
+    <div className="rounded-lg border border-border bg-surface px-4 py-3">
       <div className="flex flex-wrap items-baseline gap-2">
         <Eyebrow>{label}</Eyebrow>
         <Chip tone={tone}>{caption}</Chip>
@@ -267,7 +267,7 @@ function Figure({
   return (
     <div
       className={cn(
-        "rounded border px-3 py-2",
+        "rounded-lg border px-3.5 py-2.5",
         tone === "success"
           ? "border-success-border bg-success-subtle"
           : "border-border",

@@ -17,6 +17,7 @@ export function Metric({
   detail,
   tone = "neutral",
   emphasis = false,
+  delayMs = 0,
 }: {
   label: string;
   value: string;
@@ -24,30 +25,33 @@ export function Metric({
   detail?: React.ReactNode;
   tone?: Tone;
   emphasis?: boolean;
+  /** Stagger, so a row of tiles arrives as a sequence rather than a flash. */
+  delayMs?: number;
 }) {
   return (
     <div
       className={cn(
-        "flex flex-col rounded-md border border-border bg-surface px-4 py-3.5",
+        "lift animate-rise flex flex-col rounded-xl border border-border bg-surface px-5 py-4 shadow-[var(--shadow-card)]",
         emphasis && "border-success-border bg-success-subtle",
       )}
+      style={{ "--delay": `${delayMs}ms` } as React.CSSProperties}
     >
       <Eyebrow>{label}</Eyebrow>
       <div
         className={cn(
-          "mt-1.5 text-[27px] leading-none font-semibold tracking-tight tabular-nums",
+          "mt-2 text-[30px] leading-none font-semibold tracking-[-0.02em] tabular-nums",
           tone !== "neutral" && TONE_TEXT[tone],
         )}
       >
         {value}
       </div>
       {caveat ? (
-        <div className="mt-1.5 text-[11.5px] leading-snug text-muted-foreground">
+        <div className="mt-2 text-[11.5px] leading-snug text-muted-foreground">
           {caveat}
         </div>
       ) : null}
       {detail ? (
-        <div className="mt-auto pt-2 text-[11.5px] leading-snug">{detail}</div>
+        <div className="mt-auto pt-3 text-[11.5px] leading-snug">{detail}</div>
       ) : null}
     </div>
   );
@@ -69,11 +73,11 @@ export function MiniMetric({
   tone?: Tone;
 }) {
   return (
-    <div className="min-w-0 px-4 py-2.5">
+    <div className="min-w-0 px-5 py-3">
       <Eyebrow>{label}</Eyebrow>
       <div
         className={cn(
-          "mt-1 truncate text-[15px] leading-tight font-semibold tabular-nums",
+          "mt-1 truncate text-[15.5px] leading-tight font-semibold tabular-nums",
           tone !== "neutral" && TONE_TEXT[tone],
         )}
       >

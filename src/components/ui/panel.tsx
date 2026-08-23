@@ -8,11 +8,16 @@ import { cn } from "@/lib/utils";
  * reads as one document rather than eight competing cards. Elevation comes from
  * the surface being lighter than the canvas, not from a shadow.
  */
-export function Panel({ className, ...props }: React.ComponentProps<"section">) {
+export function Panel({
+  className,
+  lift = false,
+  ...props
+}: React.ComponentProps<"section"> & { lift?: boolean }) {
   return (
     <section
       className={cn(
-        "overflow-hidden rounded-md border border-border bg-surface text-card-foreground",
+        "overflow-hidden rounded-xl border border-border bg-surface text-card-foreground shadow-[var(--shadow-card)]",
+        lift && "lift",
         className,
       )}
       {...props}
@@ -34,7 +39,7 @@ export function PanelHeader({
   return (
     <header
       className={cn(
-        "flex items-start justify-between gap-4 border-b border-border px-4 py-3",
+        "flex items-start justify-between gap-4 border-b border-border px-5 py-3.5",
         className,
       )}
     >
@@ -52,7 +57,7 @@ export function PanelHeader({
 }
 
 export function PanelBody({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("px-4 py-3.5", className)} {...props} />;
+  return <div className={cn("px-5 py-4", className)} {...props} />;
 }
 
 /** A label/value row. The workhorse of the case workspace. */
@@ -98,7 +103,7 @@ export function PanelState({
   tone?: "neutral" | "error";
 }) {
   return (
-    <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
+    <div className="flex flex-col items-center gap-2 px-5 py-12 text-center">
       <p
         className={cn(
           "text-[13px] font-medium",

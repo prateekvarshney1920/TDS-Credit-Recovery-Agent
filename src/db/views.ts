@@ -88,6 +88,16 @@ export interface DashboardData {
     recoveryRate: { percent: number; recoveredCases: number; eligibleCases: number };
   };
   pipeline: Array<{ status: string; count: number; amount: Money }>;
+  /**
+   * The pipeline grouped into the five phases the product is about. Totals are
+   * summed here, in integer paise, so no money arithmetic happens in the UI.
+   */
+  phases: Array<{
+    label: string;
+    total: number;
+    amount: Money;
+    stages: Array<{ status: string; count: number; amount: Money }>;
+  }>;
   topOpportunities: QueueRow[];
   rootCauses: Array<{
     rootCause: string | null;
@@ -203,6 +213,7 @@ export async function dashboardData(): Promise<DashboardData | null> {
     amountByCause.set(key, (amountByCause.get(key) ?? 0n) + row.recoverablePaise);
   }
 
+  const pipeline = buildPipeline(countByStatus, amountByStatus);
   const top = await caseQueue({ limit: 6, sort: "priority", openOnly: true });
 
   const rootCauses = rootCauseGroups
@@ -236,7 +247,8 @@ export async function dashboardData(): Promise<DashboardData | null> {
         eligibleCases: eligibleCount,
       },
     },
-    pipeline: buildPipeline(countByStatus, amountByStatus),
+    pipeline,
+    phases: buildPhases(pipeline),
     topOpportunities: top.rows,
     rootCauses,
     activity: events.map((e) => ({
@@ -248,6 +260,32 @@ export async function dashboardData(): Promise<DashboardData | null> {
       ts: e.ts.toISOString(),
     })),
   };
+}
+
+/** The journey, as phases. Stage membership is a display decision, not a rule. */
+const PHASES: Array<{ label: string; statuses: string[] }> = [
+  { label: "Detect", statuses: ["DETECTED"] },
+  { label: "Investigate", statuses: ["INVESTIGATING", "ACTION_REQUIRED"] },
+  { label: "Act", statuses: ["APPROVAL_PENDING", "CONTACTED", "AWAITING_RESPONSE"] },
+  { label: "Verify", statuses: ["CORRECTION_EXPECTED", "VERIFICATION_PENDING"] },
+  { label: "Recover", statuses: ["RECOVERED"] },
+];
+
+function buildPhases(
+  pipeline: DashboardData["pipeline"],
+): DashboardData["phases"] {
+  const byStatus = new Map(pipeline.map((s) => [s.status, s]));
+  return PHASES.map((phase) => {
+    const stages = phase.statuses
+      .map((status) => byStatus.get(status))
+      .filter((s): s is NonNullable<typeof s> => Boolean(s));
+    return {
+      label: phase.label,
+      total: stages.reduce((sum, s) => sum + s.count, 0),
+      amount: money(stages.reduce((sum, s) => sum + BigInt(s.amount.paise), 0n)),
+      stages,
+    };
+  });
 }
 
 function buildPipeline(
@@ -872,6 +910,34 @@ async function revisedPan(creditId: string | null): Promise<string | null> {
     select: { deducteePan: true },
   });
   return row?.deducteePan ?? null;
+}
+
+/**
+ * Counts for the navigation rail, so an operator can see where work is waiting
+ * without opening each view. Same statuses the rail links to.
+ */
+export interface NavCounts {
+  investigations: number;
+  approvals: number;
+  verification: number;
+  recovered: number;
+}
+
+export async function navCounts(): Promise<NavCounts> {
+  const run = await latestRun();
+  if (!run) {
+    return { investigations: 0, approvals: 0, verification: 0, recovered: 0 };
+  }
+  const count = (status: string) =>
+    prisma.mismatchCase.count({ where: { runId: run.id, status } });
+
+  const [investigations, approvals, verification, recovered] = await Promise.all([
+    count("DETECTED"),
+    count("APPROVAL_PENDING"),
+    count("VERIFICATION_PENDING"),
+    count("RECOVERED"),
+  ]);
+  return { investigations, approvals, verification, recovered };
 }
 
 /** Hero cases, so the demo has a front door. Looked up by ledger row, not by name. */

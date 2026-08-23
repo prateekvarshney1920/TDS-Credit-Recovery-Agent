@@ -49,8 +49,8 @@ export function CaseTable({
           Recovery cases, highest priority first
         </caption>
         <thead>
-          <tr className="border-b border-border text-[10.5px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
-            <Th className="pl-4">Case</Th>
+          <tr className="border-b border-border text-[10px] font-semibold tracking-[0.08em] text-muted-foreground/70 uppercase">
+            <Th className="pl-5">Case</Th>
             {showDeductor ? <Th>Deductor</Th> : null}
             <Th>Root cause</Th>
             <Th align="right">Potential recovery</Th>
@@ -58,7 +58,7 @@ export function CaseTable({
             <Th align="right">Priority</Th>
             <Th>Status</Th>
             {showNextAction ? <Th>Next action</Th> : null}
-            <Th className="pr-4">
+            <Th className="pr-5">
               <span className="sr-only">Open</span>
             </Th>
           </tr>
@@ -75,11 +75,11 @@ export function CaseTable({
               <tr
                 key={row.id}
                 className={cn(
-                  "group border-b border-border/70 transition-colors last:border-0",
-                  top ? "bg-brand-subtle/50 hover:bg-brand-subtle" : "hover:bg-surface-sunken",
+                  "group border-b border-border/60 transition-colors duration-150 last:border-0",
+                  top ? "bg-brand-subtle/40 hover:bg-brand-subtle/70" : "hover:bg-surface-sunken",
                 )}
               >
-                <Td className="pl-4">
+                <Td className="pl-5">
                   <Link
                     href={`/cases/${row.id}`}
                     className="flex items-center gap-2 font-mono text-[11.5px] hover:text-brand hover:underline focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
@@ -147,7 +147,7 @@ export function CaseTable({
                     </span>
                   </Td>
                 ) : null}
-                <Td className="pr-4" align="right">
+                <Td className="pr-5" align="right">
                   <Link
                     href={`/cases/${row.id}`}
                     aria-label={`Open case ${row.id}`}
@@ -184,7 +184,7 @@ function Th({
     <th
       scope="col"
       className={cn(
-        "px-2.5 py-2.5 font-semibold",
+        "px-3 py-3 font-semibold",
         align === "right" ? "text-right" : "text-left",
         className,
       )}
@@ -206,7 +206,7 @@ function Td({
   return (
     <td
       className={cn(
-        "px-2.5 py-2.5 align-middle",
+        "px-3 py-3 align-middle",
         align === "right" ? "text-right" : "text-left",
         className,
       )}

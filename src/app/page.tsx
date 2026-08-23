@@ -66,15 +66,20 @@ export default async function DashboardPage() {
   const inFlight = data.pipeline
     .filter((s) => s.status !== "DETECTED" && s.status !== "RECOVERED")
     .reduce((total, s) => total + s.count, 0);
+  // Cases blocked on a person: the one figure that belongs beside the title.
+  const awaitingHuman = data.pipeline
+    .filter((s) => s.status === "APPROVAL_PENDING")
+    .reduce((total, s) => total + s.count, 0);
 
   return (
-    <div className="space-y-5">
-      <PageHeader run={run} heroCaseId={heroCaseId} />
+    <div className="space-y-6">
+      <PageHeader run={run} heroCaseId={heroCaseId} pending={awaitingHuman} />
 
       {/* ── KPIs ─────────────────────────────────────────────────────────── */}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Metric
           label="Potential Recovery"
+          delayMs={0}
           value={kpi.potentialRecovery.compact}
           caveat="Unclaimable credits identified"
           detail={
@@ -86,6 +91,7 @@ export default async function DashboardPage() {
         />
         <Metric
           label="Open Recovery Cases"
+          delayMs={60}
           value={kpi.openCases.toLocaleString("en-IN")}
           caveat="Eligible for the recovery workflow"
           detail={
@@ -100,6 +106,7 @@ export default async function DashboardPage() {
         />
         <Metric
           label="Verified Recovered"
+          delayMs={120}
           value={kpi.recoveredAmount.compact}
           caveat="Verified through re-reconciliation"
           tone={kpi.recoveredAmount.isZero ? "neutral" : "success"}
@@ -113,6 +120,7 @@ export default async function DashboardPage() {
         />
         <Metric
           label="Recovery Rate"
+          delayMs={180}
           value={`${kpi.recoveryRate.percent.toFixed(1)}%`}
           caveat="Verified recovered ÷ potential recovery"
           detail={
@@ -127,17 +135,27 @@ export default async function DashboardPage() {
       </div>
 
       {/* ── Pipeline ─────────────────────────────────────────────────────── */}
-      <Panel>
+      <Panel
+        className="animate-rise"
+        style={{ "--delay": "240ms" } as React.CSSProperties}
+      >
         <PanelHeader
           title="Recovery pipeline"
           description="Every case by workflow stage. Amounts are the identified gap held at that stage."
         />
-        <Pipeline stages={data.pipeline} />
+        <Pipeline
+            phases={data.phases}
+            peakCount={Math.max(...data.pipeline.map((s) => s.count), 1)}
+          />
       </Panel>
 
       {/* ── Opportunities + breakdown ────────────────────────────────────── */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]">
-        <Panel className="min-w-0">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]">
+        <Panel
+          lift
+          className="animate-rise min-w-0"
+          style={{ "--delay": "300ms" } as React.CSSProperties}
+        >
           <PanelHeader
             title="Top recovery opportunities"
             description="Highest-priority cases by recovery potential and evidence strength."
@@ -159,7 +177,11 @@ export default async function DashboardPage() {
           />
         </Panel>
 
-        <Panel className="min-w-0">
+        <Panel
+          lift
+          className="animate-rise min-w-0"
+          style={{ "--delay": "340ms" } as React.CSSProperties}
+        >
           <PanelHeader
             title="Why credits are blocked"
             description="Root cause of the identified gap, from the deterministic engine."
@@ -168,8 +190,8 @@ export default async function DashboardPage() {
             <PanelState title="No recovery cases in this run" />
           ) : (
             <ul className="divide-y divide-border/70">
-              {data.rootCauses.slice(0, 7).map((cause) => (
-                <li key={cause.rootCause ?? "unknown"} className="px-4 py-2.5">
+              {data.rootCauses.slice(0, 7).map((cause, index) => (
+                <li key={cause.rootCause ?? "unknown"} className="px-5 py-3">
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="min-w-0 truncate text-[12.5px] font-medium">
                       {rootCauseLabel(cause.rootCause)}
@@ -184,8 +206,11 @@ export default async function DashboardPage() {
                       aria-hidden
                     >
                       <span
-                        className="block h-full rounded-full bg-brand/55"
-                        style={{ width: `${Math.max(cause.share, 0.75)}%` }}
+                        className="animate-bar block h-full rounded-full bg-brand/55"
+                        style={{
+                          width: `${Math.max(cause.share, 0.75)}%`,
+                          "--delay": `${380 + index * 45}ms`,
+                        } as React.CSSProperties}
                       />
                     </span>
                     <span className="w-24 shrink-0 text-right text-[11px] text-muted-foreground tabular-nums">
@@ -201,7 +226,10 @@ export default async function DashboardPage() {
       </div>
 
       {/* ── Activity ─────────────────────────────────────────────────────── */}
-      <Panel>
+      <Panel
+        className="animate-rise"
+        style={{ "--delay": "380ms" } as React.CSSProperties}
+      >
         <PanelHeader
           title="Recent recovery activity"
           description="Recorded case events, newest first. Nothing here is inferred after the fact."
@@ -213,11 +241,15 @@ export default async function DashboardPage() {
           />
         ) : (
           <ul className="divide-y divide-border/70">
-            {data.activity.map((event) => {
+            {data.activity.map((event, index) => {
               const tone = eventTone(event.type);
               const Icon = EVENT_ICON[event.type] ?? FileSearch;
               return (
-                <li key={event.id} className="flex items-center gap-3 px-4 py-2.5">
+                <li
+                  key={event.id}
+                  className="animate-fade flex items-center gap-3 px-5 py-2.5"
+                  style={{ "--delay": `${400 + index * 30}ms` } as React.CSSProperties}
+                >
                   <span
                     className={cn(
                       "flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-sunken",
@@ -263,16 +295,27 @@ export default async function DashboardPage() {
 function PageHeader({
   run,
   heroCaseId,
+  pending = 0,
 }: {
   run?: { asOf: string; caseCount: number };
   heroCaseId?: string;
+  /** Cases sitting on a human. The one number worth putting beside the title. */
+  pending?: number;
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="animate-rise flex flex-wrap items-start justify-between gap-5">
       <div className="min-w-0">
-        <h2 className="text-[17px] font-semibold tracking-tight">
-          Identify, prioritise and recover blocked TDS credits
-        </h2>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h2 className="text-[18px] font-semibold tracking-tight">
+            Identify, prioritise and recover blocked TDS credits
+          </h2>
+          {pending > 0 ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-warning-border bg-warning-subtle px-2.5 py-0.5 text-[11px] font-medium text-warning">
+              <span className="size-1.5 rounded-full bg-warning" aria-hidden />
+              {pending.toLocaleString("en-IN")} awaiting a human
+            </span>
+          ) : null}
+        </div>
         <p className="mt-1 max-w-3xl text-[12.5px] leading-relaxed text-muted-foreground">
           The deterministic engine reconciles the TDS receivable ledger against
           Form 26AS and is the source of financial truth. AI explains why a

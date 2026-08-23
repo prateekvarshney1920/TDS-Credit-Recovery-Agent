@@ -24,14 +24,18 @@ export function Timeline({ events }: { events: CaseDetail["events"] }) {
   }
 
   return (
-    <ol className="px-4 py-3.5">
+    <ol className="px-5 py-4">
       {events.map((event, index) => {
         const tone = eventTone(event.type);
         const last = index === events.length - 1;
         const current = last;
 
         return (
-          <li key={event.id} className="relative flex gap-3 pb-3.5 last:pb-0">
+          <li
+            key={event.id}
+            className="animate-fade relative flex gap-3 pb-3.5 last:pb-0"
+            style={{ "--delay": `${300 + index * 45}ms` } as React.CSSProperties}
+          >
             {/* The rail, drawn per item so the final entry does not trail off. */}
             {!last ? (
               <span

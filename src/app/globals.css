@@ -42,6 +42,7 @@
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
@@ -109,8 +110,9 @@
   --muted: #f1f4f7;
   --accent: #eef1f5;
   --accent-foreground: #16202e;
-  --border: #e2e8ef;
-  --input: #dbe2ea;
+  --border: #e6ebf1;
+  --border-strong: #d8e0e8;
+  --input: #dde4ec;
   --ring: #1a34cf;
 
   --chart-1: #1a34cf;
@@ -119,8 +121,12 @@
   --chart-4: #94a3b8;
   --chart-5: #cbd5e1;
 
-  /* Small radius throughout — enterprise, not consumer. */
-  --radius: 0.375rem;
+  /* Slightly softer than before: enough curvature to feel modern, not consumer. */
+  --radius: 0.625rem;
+
+  /* One elevation, used only on hover. Depth comes from surface vs canvas. */
+  --shadow-card: 0 1px 2px 0 rgb(16 32 46 / 0.04);
+  --shadow-lift: 0 2px 8px -2px rgb(16 32 46 / 0.08), 0 1px 3px -1px rgb(16 32 46 / 0.06);
 
   --sidebar: #ffffff;
   --sidebar-foreground: #16202e;
@@ -182,5 +188,102 @@
   /* Financial figures must line up down a column. */
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ── Motion ────────────────────────────────────────────────────────────────
+   Fast, small, purposeful. Nothing loops, nothing bounces, and every keyframe
+   is disabled wholesale under prefers-reduced-motion. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes grow-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes settle {
+  0% {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@layer utilities {
+  /* Content arriving: one short rise, optionally staggered by --delay. */
+  .animate-rise {
+    animation: rise 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--delay, 0ms);
+  }
+  .animate-fade {
+    animation: fade 220ms ease-out both;
+    animation-delay: var(--delay, 0ms);
+  }
+  /* Bars and meters draw themselves in from the left. */
+  .animate-bar {
+    transform-origin: left center;
+    animation: grow-bar 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--delay, 0ms);
+  }
+  /* The one moment of celebration: a verified recovery settling into place. */
+  .animate-settle {
+    animation: settle 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  /* Cards lift a hair on hover. Cheap, and it makes rows feel clickable. */
+  .lift {
+    transition:
+      box-shadow 160ms ease-out,
+      border-color 160ms ease-out,
+      transform 160ms ease-out;
+  }
+  .lift:hover {
+    box-shadow: var(--shadow-lift);
+    border-color: var(--border-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-fade,
+  .animate-bar,
+  .animate-settle {
+    animation: none;
+  }
+  .lift {
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

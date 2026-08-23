@@ -8,6 +8,7 @@ import {
   RecoveryIntelligence,
 } from "@/components/evidence-comparison";
 import { InvestigationPanel } from "@/components/investigation-panel";
+import { Journey } from "@/components/journey";
 import { Amount, MiniMetric } from "@/components/metric";
 import { Timeline } from "@/components/timeline";
 import { VerificationPanel } from "@/components/verification-panel";
@@ -105,7 +106,7 @@ export default async function CasePage({
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* ── Breadcrumb ───────────────────────────────────────────────────── */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[12px]">
         <Link
@@ -120,12 +121,15 @@ export default async function CasePage({
 
       {/* ── Case header ──────────────────────────────────────────────────── */}
       <Panel
-        className={cn(recovered && "border-success-border bg-success-subtle/40")}
+        className={cn(
+          "animate-rise",
+          recovered && "border-success-border bg-success-subtle/40",
+        )}
       >
-        <div className="flex flex-wrap items-start justify-between gap-6 px-5 py-4">
+        <div className="flex flex-wrap items-start justify-between gap-6 px-6 py-5">
           <div className="min-w-0">
             <Eyebrow>TDS recovery case</Eyebrow>
-            <h2 className="mt-1 text-[21px] leading-tight font-semibold tracking-tight">
+            <h2 className="mt-1.5 text-[22px] leading-tight font-semibold tracking-[-0.01em]">
               {rootCauseLabel(detail.rootCause)}
             </h2>
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -152,8 +156,8 @@ export default async function CasePage({
             </Eyebrow>
             <div
               className={cn(
-                "mt-1 text-[30px] leading-none font-semibold tracking-tight tabular-nums",
-                recovered && "text-success",
+                "mt-1.5 text-[32px] leading-none font-semibold tracking-[-0.02em] tabular-nums",
+                recovered && "animate-settle text-success",
               )}
             >
               <Amount
@@ -171,6 +175,11 @@ export default async function CasePage({
             </div>
             <div className="mt-2 text-[12px] font-medium">{detail.deductor.name}</div>
           </div>
+        </div>
+
+        {/* ── The journey. What has happened, and what is left. ─────────── */}
+        <div className="border-t border-border">
+          <Journey status={detail.status} />
         </div>
 
         {/* ── Summary strip ─────────────────────────────────────────────── */}
@@ -211,7 +220,7 @@ export default async function CasePage({
 
         {/* One next step, with its consequence named. */}
         {nextStep ? (
-          <div className="flex flex-wrap items-center gap-3 border-t border-border bg-surface-sunken px-5 py-3">
+          <div className="flex flex-wrap items-center gap-3 border-t border-border bg-surface-sunken px-6 py-3.5">
             <Eyebrow>Next step</Eyebrow>
             <span className="text-[12.5px]">{nextStep.description}</span>
             <div className="ml-auto">
@@ -233,9 +242,13 @@ export default async function CasePage({
       </Panel>
 
       {/* ── Workspace ────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div className="min-w-0 space-y-4">
-          <Panel>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-5">
+          <Panel
+            lift
+            className="animate-rise"
+            style={{ "--delay": "120ms" } as React.CSSProperties}
+          >
             <PanelHeader
               title="What happened"
               description="The deterministic engine's classification. Authoritative."
@@ -273,7 +286,11 @@ export default async function CasePage({
             </div>
           </Panel>
 
-          <Panel>
+          <Panel
+            lift
+            className="animate-rise"
+            style={{ "--delay": "180ms" } as React.CSSProperties}
+          >
             <PanelHeader
               title="Evidence comparison"
               description="Our TDS receivable ledger against Form 26AS, field by field."
@@ -281,7 +298,11 @@ export default async function CasePage({
             <EvidenceComparison detail={detail} />
           </Panel>
 
-          <Panel>
+          <Panel
+            lift
+            className="animate-rise"
+            style={{ "--delay": "240ms" } as React.CSSProperties}
+          >
             <PanelHeader
               title="AI investigation"
               description="An explanation of the deterministic finding and a recommended remedy, held to a fact fence."
@@ -294,7 +315,12 @@ export default async function CasePage({
             <InvestigationPanel detail={detail} investigateAction={investigateAction} />
           </Panel>
 
-          <Panel id="communication" className="scroll-mt-20">
+          <Panel
+            id="communication"
+            lift
+            className="animate-rise scroll-mt-24"
+            style={{ "--delay": "300ms" } as React.CSSProperties}
+          >
             <PanelHeader
               title="Recovery communication"
               description="Drafted for a human to approve. Approval is the only path to contacting a deductor."
@@ -309,7 +335,12 @@ export default async function CasePage({
             />
           </Panel>
 
-          <Panel id="verification" className="scroll-mt-20">
+          <Panel
+            id="verification"
+            lift
+            className="animate-rise scroll-mt-24"
+            style={{ "--delay": "360ms" } as React.CSSProperties}
+          >
             <PanelHeader
               title="Recovery verification"
               description="Re-reconciliation against the revised statement. The only thing that can mark a case recovered."
@@ -323,8 +354,12 @@ export default async function CasePage({
         </div>
 
         {/* ── Sidebar ──────────────────────────────────────────────────── */}
-        <div className="min-w-0 space-y-4">
-          <Panel>
+        <div className="min-w-0 space-y-5">
+          <Panel
+            lift
+            className="animate-rise"
+            style={{ "--delay": "160ms" } as React.CSSProperties}
+          >
             <PanelHeader
               title="Recovery intelligence"
               description="Phase 3 scoring. Displayed, never recomputed here."
@@ -332,7 +367,11 @@ export default async function CasePage({
             <RecoveryIntelligence detail={detail} />
           </Panel>
 
-          <Panel>
+          <Panel
+            lift
+            className="animate-rise"
+            style={{ "--delay": "220ms" } as React.CSSProperties}
+          >
             <PanelHeader title="Deductor" />
             <dl className="px-4 py-3.5">
               <Field label="Name">{detail.deductor.name}</Field>
@@ -354,7 +393,11 @@ export default async function CasePage({
             </dl>
           </Panel>
 
-          <Panel>
+          <Panel
+            lift
+            className="animate-rise"
+            style={{ "--delay": "280ms" } as React.CSSProperties}
+          >
             <PanelHeader
               title="Recovery timeline"
               description="Every recorded action, with its actor."
