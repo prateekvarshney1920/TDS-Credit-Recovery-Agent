@@ -4,7 +4,7 @@ Reconciles a TDS receivable ledger against Form 26AS, investigates why credits a
 missing, prioritises what to chase, drafts the deductor communication, and tracks
 each case until the credit is verifiably recovered.
 
-Built for the **Razorpay AI Builder Internship 2026** (problem statement PS-5).
+Built for the **Razorpay AI Builder Internship 2026**.
 Implementation plan and scope freeze: [`PLAN.md`](./PLAN.md).
 
 > **Prototype on synthetic data.** Not connected to any Razorpay system, and not
