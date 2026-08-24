@@ -1,18 +1,18 @@
 # TDS Credit Recovery Agent — 48-Hour Implementation Plan
-**Razorpay AI Builder Internship 2026 · Problem Statement PS-5**
+**Razorpay AI Builder Internship 2026**
 Status: SCOPE FROZEN. This document is the source of truth. Change only on a real technical blocker.
 
 ---
 
 ## 0. What the problem statement actually says (and what I am assuming)
 
-The only PS-5 text available in this session is the single line you gave me:
+The only problem-statement text available in this session is the single line you gave me:
 
 > Match TDS receivable ledger against Form 26AS, identify missing/mismatched TDS credits, determine likely causes, prioritize recovery, and help chase deductors until the credit is recovered.
 
 There is no rubric, dataset, tech mandate, or submission spec in the working directory (`C:\RazorPay` was empty). So:
 
-**Explicitly required by PS-5 (7 verbs — these are the acceptance criteria):**
+**Explicitly required by the problem statement (7 verbs — these are the acceptance criteria):**
 1. Match TDS receivable ledger ↔ Form 26AS
 2. Identify missing credits
 3. Identify mismatched credits
@@ -29,7 +29,7 @@ There is no rubric, dataset, tech mandate, or submission spec in the working dir
 - **A5.** Scope = one Indian entity, FY 2024-25, non-salary TDS (194C / 194H / 194J / 194O / 194Q). No salary/24Q, no 27Q.
 - **A6.** Judged on: problem understanding, genuine AI leverage, a demo that actually works, product thinking, code quality.
 
-**Differentiation we are adding (NOT required by PS-5 — label it as such in the demo):** evidence-linked root-cause investigation with tool use, a measured accuracy scorecard against ground truth, and a deterministic recovery-verification loop.
+**Differentiation we are adding (NOT required by the problem statement — label it as such in the demo):** evidence-linked root-cause investigation with tool use, a measured accuracy scorecard against ground truth, and a deterministic recovery-verification loop.
 
 ---
 
