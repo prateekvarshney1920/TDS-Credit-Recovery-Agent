@@ -55,3 +55,18 @@ next-env.d.ts
 
 # Vitest
 /coverage/
+
+# Presentation / demo-guide artifacts.
+# These are prepared for the live walkthrough, not part of the product, and are
+# kept local rather than published. Regenerate the PDF with
+# `python docs/build_pdf.py` after editing docs/DEMO_GUIDE.md.
+/docs/DEMO_GUIDE.md
+/docs/build_pdf.py
+/docs/*.pdf
+/*.pdf
+
+# Local logs and stray database files
+*.log
+*.sqlite
+*.sqlite3
+/dist
