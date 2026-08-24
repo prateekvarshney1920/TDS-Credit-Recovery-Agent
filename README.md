@@ -403,6 +403,83 @@ dates, defect labels and row ordering, on any machine.
 
 Fixtures for the upload and verification flows live in [`fixtures/`](./fixtures).
 
+## Tests
+
+```bash
+npm test          # 603 tests, 25 files
+npm run eval      # reconciliation scored against held-out ground truth
+npm run typecheck
+npm run lint
+npm run build
+```
+
+All five pass on a clean clone. The suite is deterministic and needs no API key:
+AI tests inject a `FakeGateway`, and the reconciliation tests run the real engine
+over the seeded dataset.
+
+What the tests actually defend, rather than merely cover:
+
+| Area | Guarded behaviour |
+|---|---|
+| Ground-truth quarantine | Defect labels are unreadable outside `src/core/evaluate` — enforced by a source scan *and* stripped at construction |
+| Matching | Every veto, the 0.10 ambiguity margin, and the 23-case golden fixture set (98.48% macro-F1) |
+| Money | Integer paise end to end; a float anywhere in a financial path fails |
+| AI | Fact fence, schema rejection, retry ceiling, and deterministic fallback when the model is unavailable |
+| Approval | No send without a named approver; `RECOVERED` is unreachable by any human-callable transition |
+| Verification | Idempotent re-verification, and all eight criteria required before recovery is recorded |
+
+> **Run tests with the dev server stopped.** A live server holds SQLite locks and
+> two suites will time out in teardown.
+
+## Known limitations
+
+Stated plainly, because they bound what the numbers above mean.
+
+**Data and environment**
+
+- The dataset is **synthetic**. Metrics describe engine behaviour on generated
+  defects, not on real Form 26AS filings, which will contain failure modes this
+  data does not model.
+- **No tax-portal integration.** Form 26AS arrives as a CSV; there is no TRACES
+  or income-tax API client. Not implemented — a production extension.
+- **Delivery is simulated.** An approved letter is recorded as sent; no email
+  leaves the process.
+- **The deductor reply is simulated** through an explicit endpoint. The
+  *verification* it triggers is real — the same engine re-reconciles a revised
+  statement — but the reply itself is operator-injected.
+- **No authentication.** Approver identity is supplied by the caller and trusted.
+  Acceptable for a prototype, not for anything holding real ledger data.
+
+**Engine**
+
+- **One false match remains**: 1 of 5,569 links, ₹5,093. It is left in rather
+  than tuned away, because the threshold change that removes it costs recall on
+  genuine short-reported credits.
+- **Period-shift cases score ₹0 recoverable.** A quarter-shifted credit exists in
+  26AS and is claimable in the other quarter, so the eligibility rules treat it
+  as a timing correction rather than a recovery. Defensible, but it means this
+  defect class never produces a rupee of recoverable amount.
+- **Recovery probability is a prototype heuristic**, not a model fitted on
+  outcomes. There is no historical recovery data to fit against.
+- **Unbenchmarked above ~6,000 ledger rows.** Blocking is designed to scale, but
+  that claim is not measured at larger volumes.
+
+**AI**
+
+- **The demo runs on replayed fixtures** (`AI_MODE=cached`). The live path is
+  implemented and smoke-tested for wiring, but **live model behaviour has never
+  been exercised end to end**, so nothing here characterises it.
+- `AnthropicGateway` requires `ANTHROPIC_API_KEY`, so an OAuth-profile
+  credential is refused. A known small fix, not applied because the live runtime
+  was never used.
+
+**Product surface**
+
+- `MANUAL_REVIEW` is a dead end in the UI: the state machine permits legal exits,
+  but no endpoint performs one.
+- The operator UI targets desktop widths. Below 768px it is usable but not
+  designed.
+
 ## License
 
 Prototype submitted for evaluation. Not licensed for production use.
